@@ -6,6 +6,7 @@ import concat from '@/app/components/projects/assets/concat.webp'
 import dragonBall from '@/app/components/projects/assets/dragon-ball.webp'
 import growthDirection from '@/app/components/projects/assets/growth-direction.webp'
 import livora from '@/app/components/projects/assets/livora.webp'
+import notchy from '@/app/components/projects/assets/notchy.webp'
 import scaleer from '@/app/components/projects/assets/scaleer.webp'
 import starride from '@/app/components/projects/assets/starride.webp'
 import svelte3d from '@/app/components/projects/assets/svelte-3d.webp'
@@ -61,6 +62,15 @@ export const projects: Projects[] = [
       'A guided workspace for Meta advertising that keeps campaign reporting, creative references, draft reviews, and account connections in one view.',
     live_url: 'https://atlaasss.vercel.app',
     thumbnail: atlas,
+  },
+  {
+    id: 12,
+    title: 'Notchy',
+    description:
+      'A native macOS app that turns the notch into a Dynamic Island for music, clipboard history, files, timers, notes, and system stats.',
+    live_url: 'https://notchyy.vercel.app',
+    github: 'https://github.com/Mehdidjah/notchy',
+    thumbnail: notchy,
   },
   {
     id: 1,
