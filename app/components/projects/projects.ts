@@ -1,8 +1,12 @@
 import goku from '@/app/components/projects/assets/houseteam.png'
 import Mehdi from '@/app/components/projects/assets/people.png'
+import atlas from '@/app/components/projects/assets/atlas.webp'
 import azVoyage from '@/app/components/projects/assets/az-voyage.webp'
+import concat from '@/app/components/projects/assets/concat.webp'
 import dragonBall from '@/app/components/projects/assets/dragon-ball.webp'
+import growthDirection from '@/app/components/projects/assets/growth-direction.webp'
 import livora from '@/app/components/projects/assets/livora.webp'
+import scaleer from '@/app/components/projects/assets/scaleer.webp'
 import starride from '@/app/components/projects/assets/starride.webp'
 import svelte3d from '@/app/components/projects/assets/svelte-3d.webp'
 import { StaticImageData } from 'next/image'
@@ -17,6 +21,47 @@ export type Projects = {
 }
 
 export const projects: Projects[] = [
+  {
+    id: 8,
+    title: 'Growth Direction',
+    description:
+      'A growth strategy studio for ambitious businesses in Algeria, covering DTC strategy, sales, retention, B2B, and operations beyond advertising.',
+    live_url: 'https://dz.deelgrowth.online',
+    thumbnail: growthDirection,
+  },
+  {
+    id: 9,
+    title: 'Concat',
+    description:
+      'A fast, private desktop video editor for macOS, Windows, and Linux with no watermarks, subscriptions, or cloud uploads.',
+    live_url: 'https://concat-app.vercel.app',
+    thumbnail: concat,
+  },
+  {
+    id: 4,
+    title: 'AZ Voyage',
+    description:
+      'A travel agency platform from Algeria for stays, Umrah, organized trips, and tailor-made journeys to Istanbul, Dubai, Cairo, and beyond, with online booking.',
+    live_url: 'https://www.azvoyage.net',
+    github: 'https://github.com/Mehdidjah/AZ-agency',
+    thumbnail: azVoyage,
+  },
+  {
+    id: 10,
+    title: 'Scaleer',
+    description:
+      'A COD operations workspace for Algerian commerce teams that brings orders, confirmation, inventory, delivery follow-up, and after-sales into one place.',
+    live_url: 'https://scaleer.vercel.app/en/dashboard',
+    thumbnail: scaleer,
+  },
+  {
+    id: 11,
+    title: 'Atlas',
+    description:
+      'A guided workspace for Meta advertising that keeps campaign reporting, creative references, draft reviews, and account connections in one view.',
+    live_url: 'https://atlaasss.vercel.app',
+    thumbnail: atlas,
+  },
   {
     id: 1,
     title: 'Thinkercare-website',
@@ -41,15 +86,6 @@ export const projects: Projects[] = [
       'A premium car rental experience in Algeria with fleet discovery, booking, and flexible pick-up and return options.',
     live_url: 'https://www.starridedz.com',
     thumbnail: starride,
-  },
-  {
-    id: 4,
-    title: 'AZ Voyage',
-    description:
-      'A travel agency platform for curated stays, Umrah, organized trips, and tailor-made journeys from Algeria.',
-    live_url: 'https://www.azvoyage.net',
-    github: 'https://github.com/Mehdidjah/AZ-agency',
-    thumbnail: azVoyage,
   },
   {
     id: 5,
