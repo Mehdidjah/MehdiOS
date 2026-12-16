@@ -9,6 +9,7 @@ import {
   IconMessageCircleFilled,
   type TablerIcon,
 } from '@tabler/icons-react'
+import { Button, Glass } from 'glisse'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { type Contact, getFullName, getGreetingLink } from './contact'
@@ -19,11 +20,7 @@ const newTabProps = { rel: 'noopener noreferrer', target: '_blank' }
 const getLinkProps = (href: string) =>
   href.startsWith('mailto:') ? { href } : { href, ...newTabProps }
 
-const actionClass =
-  'flex size-10 items-center justify-center rounded-full border border-black/10 bg-black/10 text-slate-800 shadow-md backdrop-blur-md transition hover:bg-black/15 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff] dark:border-white/20 dark:bg-white/15 dark:text-white dark:hover:bg-white/25'
-
-const panelClass =
-  'w-full rounded-2xl border border-black/5 bg-black/5 text-slate-800 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white'
+const panelClass = 'w-full rounded-2xl'
 
 /** A round button under the name, disabled when the contact has no link. */
 function ContactAction({
@@ -37,27 +34,26 @@ function ContactAction({
 }) {
   if (!href) {
     return (
-      <button
+      <Button
         aria-label={`${label} unavailable`}
-        className={`${actionClass} cursor-not-allowed opacity-40`}
         disabled
+        icon={children}
         title={`${label} unavailable`}
-        type="button"
-      >
-        {children}
-      </button>
+      />
     )
   }
 
   return (
-    <a
-      aria-label={label}
-      className={actionClass}
-      title={label}
-      {...getLinkProps(href)}
-    >
-      {children}
-    </a>
+    <Glass className="size-10 rounded-full" interactive>
+      <a
+        aria-label={label}
+        className="flex size-full items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--lg-ring)"
+        title={label}
+        {...getLinkProps(href)}
+      >
+        {children}
+      </a>
+    </Glass>
   )
 }
 
@@ -150,7 +146,7 @@ export function ContactCard({ contact }: { contact: Contact }) {
       )}
 
       <div className="z-10 flex shrink-0 flex-col items-center pt-6">
-        <span className="mb-4 rounded-full bg-black/5 p-1.5 shadow-2xl backdrop-blur-md dark:bg-white/20">
+        <span className="mb-4 rounded-full bg-black/5 p-1.5 shadow-2xl dark:bg-white/20">
           <ContactAvatar className="text-3xl" contact={contact} size={112} />
         </span>
         <h1 className="mb-4 text-center text-[32px] font-bold tracking-wide drop-shadow-sm select-text">
@@ -173,8 +169,8 @@ export function ContactCard({ contact }: { contact: Contact }) {
       </div>
 
       <div className="z-10 mt-4 flex flex-1 scrollbar-none flex-col gap-3 overflow-y-auto pr-1 select-text">
-        <div
-          className={`flex items-center justify-between px-4 py-2.5 ${panelClass}`}
+        <Glass
+          className={`flex shrink-0 items-center justify-between px-4 py-2.5 ${panelClass}`}
         >
           <div className="flex items-center gap-3">
             <ContactAvatar
@@ -188,9 +184,11 @@ export function ContactCard({ contact }: { contact: Contact }) {
             </span>
           </div>
           <IconChevronRight aria-hidden className="opacity-70" size={14} />
-        </div>
+        </Glass>
 
-        <div className={`flex flex-col gap-3.5 p-4 text-[12px] ${panelClass}`}>
+        <Glass
+          className={`flex shrink-0 flex-col gap-3.5 p-4 text-[12px] ${panelClass}`}
+        >
           {getContactLinks(contact).map(
             ({ description, href, icon: Icon, label, text, title }) => (
               <DetailRow
@@ -219,7 +217,7 @@ export function ContactCard({ contact }: { contact: Contact }) {
               </span>
             </DetailRow>
           )}
-        </div>
+        </Glass>
       </div>
     </article>
   )

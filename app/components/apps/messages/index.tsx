@@ -1,5 +1,6 @@
 'use client'
 
+import { TextArea } from '@/app/components/ui/text-area'
 import { author } from '@/app/data/author'
 import { getMailLink } from '@/app/utils/urls'
 import {
@@ -12,6 +13,7 @@ import {
   IconSend2,
   IconVideo,
 } from '@tabler/icons-react'
+import { Button, Input } from 'glisse'
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -29,9 +31,6 @@ const welcomeMessages = [
   'Hi, I’m Mehdi, a front-end developer from Algeria.',
   'Have a project or an idea in mind? Write your subject and message below.',
 ]
-
-const composerButtonClass =
-  'mb-1 flex size-7 items-center justify-center rounded-full text-gray-600 transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#007aff] dark:text-gray-300 dark:hover:bg-white/5'
 
 const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
   if (event.key !== 'Enter' || event.shiftKey) return
@@ -89,15 +88,13 @@ export function Messages() {
 
       <main className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex h-[68px] shrink-0 items-center justify-between border-b border-[#e5e5e5] bg-white px-6 select-none dark:border-white/10 dark:bg-[#1e1e1e]">
-          <button
+          <Button
             aria-label="New Message"
-            className="flex size-9 items-center justify-center rounded-full border border-black/5 bg-black/[0.04] text-gray-700 transition hover:bg-black/[0.08] focus-visible:outline-2 focus-visible:outline-[#007aff] dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300 dark:hover:bg-white/[0.08]"
+            icon={<IconEdit aria-hidden stroke={1.8} />}
             onClick={composeMessage}
+            size="md"
             title="New Message"
-            type="button"
-          >
-            <IconEdit aria-hidden size={16} stroke={1.8} />
-          </button>
+          />
 
           <div className="flex flex-col items-center py-1">
             <Avatar
@@ -114,15 +111,13 @@ export function Messages() {
             </span>
           </div>
 
-          <button
+          <Button
             aria-label="FaceTime video call unavailable"
-            className="flex size-9 cursor-not-allowed items-center justify-center rounded-full border border-black/5 bg-black/[0.04] text-gray-400 opacity-65 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-500"
             disabled
+            icon={<IconVideo aria-hidden stroke={1.8} />}
+            size="md"
             title="FaceTime unavailable"
-            type="button"
-          >
-            <IconVideo aria-hidden size={16} stroke={1.8} />
-          </button>
+          />
         </header>
 
         <div
@@ -158,75 +153,62 @@ export function Messages() {
           className="shrink-0 border-t border-[#e5e5e5] bg-white px-4 py-2.5 dark:border-white/10 dark:bg-[#1e1e1e]"
           onSubmit={sendMessage}
         >
-          <label className="mb-2 flex items-center gap-2 border-b border-black/[0.06] pb-2 dark:border-white/[0.08]">
-            <IconMail
-              aria-hidden
-              className="shrink-0 text-gray-400"
-              size={14}
-            />
-            <span className="text-[11px] font-medium text-gray-400">
-              Subject
-            </span>
-            <input
-              aria-label="Email subject"
-              className="min-w-0 flex-1 bg-transparent text-[12px] text-gray-800 outline-none placeholder:text-gray-400 dark:text-white"
-              disabled={isSubmitting}
-              onChange={(event) => setSubject(event.target.value)}
-              placeholder="What would you like to discuss?"
-              ref={subjectRef}
-              required
-              type="text"
-              value={subject}
-            />
-          </label>
+          <Input
+            aria-label="Email subject"
+            className="mb-2 max-w-none!"
+            disabled={isSubmitting}
+            icon={<IconMail aria-hidden />}
+            onValueChange={setSubject}
+            placeholder="Subject: what would you like to discuss?"
+            ref={subjectRef}
+            required
+            size="md"
+            type="text"
+            value={subject}
+          />
 
-          <div className="flex items-end gap-2.5">
-            <button
+          <div className="flex items-end gap-2">
+            <Button
               aria-label="Add attachment"
-              className={composerButtonClass}
+              icon={<IconCirclePlus aria-hidden stroke={1.8} />}
+              size="md"
               title="Add attachment"
-              type="button"
-            >
-              <IconCirclePlus aria-hidden size={17} stroke={1.8} />
-            </button>
-
-            <label className="flex min-h-9 flex-1 items-center rounded-[18px] border border-[#dcdcdc] bg-[#fcfcfc] px-3.5 py-1.5 focus-within:border-blue-400 focus-within:bg-white focus-within:ring-1 focus-within:ring-blue-400 dark:border-white/15 dark:bg-[#1e1e1e] dark:focus-within:border-blue-500 dark:focus-within:ring-blue-500">
-              <textarea
-                aria-label="Email message body"
-                className="max-h-24 min-h-[18px] w-full resize-none bg-transparent text-[12.3px] leading-[18px] text-inherit outline-none placeholder:text-gray-400"
-                disabled={isSubmitting}
-                onChange={(event) => setBody(event.target.value)}
-                onKeyDown={submitOnEnter}
-                placeholder="iMessage"
-                required
-                rows={1}
-                value={body}
-              />
-              <IconMicrophone
-                aria-hidden
-                className="ml-2 shrink-0 text-gray-400"
-                size={15}
-                stroke={1.8}
-              />
-            </label>
-
-            <button
+            />
+            <TextArea
+              aria-label="Email message body"
+              className="min-h-8 flex-1"
+              disabled={isSubmitting}
+              onChange={(event) => setBody(event.target.value)}
+              onKeyDown={submitOnEnter}
+              placeholder="iMessage"
+              required
+              rows={1}
+              trailing={
+                <IconMicrophone
+                  aria-hidden
+                  className="ml-2 shrink-0 text-(--lg-placeholder)"
+                  size={15}
+                  stroke={1.8}
+                />
+              }
+              value={body}
+            />
+            <Button
               aria-label="Choose emoji"
-              className={composerButtonClass}
+              icon={<IconMoodSmile aria-hidden stroke={1.8} />}
+              size="md"
               title="Choose emoji"
-              type="button"
-            >
-              <IconMoodSmile aria-hidden size={17} stroke={1.8} />
-            </button>
-            <button
+            />
+            <Button
               aria-label="Send email"
-              className="mb-1 flex size-7 items-center justify-center rounded-full bg-[#007aff] text-white shadow-sm transition hover:bg-blue-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff] disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-55"
-              disabled={!trimmedSubject || !trimmedBody || isSubmitting}
+              disabled={!trimmedSubject || !trimmedBody}
+              icon={<IconSend2 aria-hidden stroke={2.2} />}
+              loading={isSubmitting}
+              size="md"
               title={isSubmitting ? 'Opening mail app' : 'Send email'}
               type="submit"
-            >
-              <IconSend2 aria-hidden size={14} stroke={2.2} />
-            </button>
+              variant="filled"
+            />
           </div>
         </form>
       </main>

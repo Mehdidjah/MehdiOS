@@ -1,11 +1,9 @@
 import { WindowControls } from '@/app/components/window/window-controls'
 import { WindowDragArea } from '@/app/components/window/window-drag-area'
 import { IconLayoutSidebarLeftCollapse } from '@tabler/icons-react'
+import { Button } from 'glisse'
 import { type Contact, getLetter } from './contact'
 import { ContactAvatar } from './contact-avatar'
-
-export const sidebarToggleClass =
-  'flex size-7 items-center justify-center rounded-full border border-black/[0.05] text-gray-600 transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#007aff] dark:border-white/5 dark:text-gray-400 dark:hover:bg-white/5'
 
 function ContactButton({
   contact,
@@ -52,15 +50,13 @@ export function Sidebar({
     <aside className="flex w-1/2 shrink-0 flex-col border-r border-black/[0.08] bg-[#f6f6f6] dark:border-white/10 dark:bg-[#1e1e1e]">
       <WindowDragArea className="flex h-12 shrink-0 items-center justify-between px-4">
         <WindowControls />
-        <button
+        <Button
           aria-label="Hide Contacts sidebar"
-          className={sidebarToggleClass}
+          icon={<IconLayoutSidebarLeftCollapse aria-hidden stroke={1.7} />}
           onClick={onHide}
+          size="sm"
           title="Hide Sidebar"
-          type="button"
-        >
-          <IconLayoutSidebarLeftCollapse aria-hidden size={15} stroke={1.7} />
-        </button>
+        />
       </WindowDragArea>
 
       <div className="flex-1 scrollbar-none overflow-y-auto px-2 pb-4">

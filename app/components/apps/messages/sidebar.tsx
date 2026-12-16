@@ -5,8 +5,8 @@ import {
   IconBrandGithub,
   IconBrandLinkedin,
   IconEdit,
-  IconSearch,
 } from '@tabler/icons-react'
+import { Button, SearchField } from 'glisse'
 import { useState } from 'react'
 import { Avatar } from './avatar'
 
@@ -59,33 +59,22 @@ export function Sidebar({
     <aside className="flex w-[290px] shrink-0 flex-col overflow-hidden border-r border-[#e5e5e5] bg-[#f6f6f6] dark:border-white/10 dark:bg-[#1e1e1e]">
       <WindowDragArea className="flex h-11 shrink-0 items-center justify-between px-4">
         <WindowControls />
-        <button
+        <Button
           aria-label="New Message"
-          className="flex size-7 items-center justify-center rounded-full text-gray-700 transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#007aff] dark:text-gray-300 dark:hover:bg-white/5"
+          icon={<IconEdit aria-hidden stroke={1.8} />}
           onClick={onCompose}
+          size="sm"
           title="New Message"
-          type="button"
-        >
-          <IconEdit aria-hidden size={15} stroke={1.8} />
-        </button>
+        />
       </WindowDragArea>
 
       <div className="shrink-0 px-3.5 pb-3">
-        <label className="flex items-center rounded-full border border-transparent bg-[#e3e3e5] px-3 py-1.5 text-gray-600 transition focus-within:border-blue-500/30 focus-within:bg-white dark:border-white/5 dark:bg-[#2a2a2a] dark:text-gray-300 dark:focus-within:border-blue-500/50">
-          <IconSearch
-            aria-hidden
-            className="mr-2 shrink-0 text-gray-400"
-            size={14}
-          />
-          <input
-            aria-label="Search conversations"
-            className="w-full bg-transparent text-[13px] text-inherit outline-none placeholder:text-gray-500"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
-            type="search"
-            value={query}
-          />
-        </label>
+        <SearchField
+          aria-label="Search conversations"
+          onValueChange={setQuery}
+          size="sm"
+          value={query}
+        />
       </div>
 
       <div className="grid shrink-0 grid-cols-3 gap-x-3 gap-y-4 border-b border-black/[0.04] px-4 pb-4 dark:border-white/[0.04]">
