@@ -12,84 +12,33 @@ import {
   IconPlusMinus,
   IconX,
 } from '@tabler/icons-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { VscPercentage } from 'react-icons/vsc'
-
-const OPERATORS = ['+', '-', '×', '÷']
-
-/** Evaluates what the keypad can type. Returns null when there is no result. */
-const evaluate = (expression: string) => {
-  try {
-    const code = expression.replaceAll('×', '*').replaceAll('÷', '/')
-    const result: unknown = new Function(`return ${code}`)()
-    return Number.isFinite(result) ? String(result) : null
-  } catch {
-    return null
-  }
-}
+import { useCalculator } from './use-calculator'
 
 export function Calculator() {
   const inputRef = useRef<HTMLInputElement>(null)
-  const [history, setHistory] = useState('')
-  const [expression, setExpression] = useState('')
-  const [mode, setMode] = useState<'typing' | 'result'>('result')
-  const lastKey = expression.at(-1) ?? ''
+  const {
+    calculate,
+    clear,
+    deleteLast,
+    expression,
+    history,
+    mode,
+    pressDecimal,
+    pressDigit,
+    pressOperator,
+    toggleSign,
+  } = useCalculator()
 
   useEffect(() => {
     const input = inputRef.current
     if (input) input.scrollLeft = mode === 'typing' ? input.scrollWidth : 0
   }, [expression, mode])
 
-  const press = (value: string) => {
-    setMode('typing')
-    setExpression(expression + value)
-  }
-
-  const pressOperator = (operator: string) => {
-    const isAllowed = expression
-      ? !OPERATORS.includes(lastKey)
-      : operator === '-'
-    if (isAllowed) press(operator)
-  }
-
-  const pressPlus = () => {
-    // Unlike the other operators, plus may follow a minus.
-    if (expression && !['+', '×', '÷'].includes(lastKey)) press('+')
-  }
-
-  const pressDecimal = () => {
-    if (lastKey === '.') return
-    press(!expression || OPERATORS.includes(lastKey) ? '0.' : '.')
-  }
-
-  const toggleSign = () => {
-    if (expression && !Number.isNaN(Number(expression))) {
-      setExpression(String(-1 * Number(expression)))
-    }
-  }
-
-  const clear = () => {
-    setHistory('')
-    setExpression('')
-  }
-
-  const calculate = () => {
-    if (!expression) return
-
-    const result = evaluate(expression)
-    if (result === null) {
-      setExpression('Error')
-      return
-    }
-
-    setHistory(expression)
-    setExpression(result)
-    setMode('result')
-  }
-
   const digitKeys = (digits: string) =>
     [...digits].map((digit) => (
-      <Key key={digit} onPress={() => press(digit)}>
+      <Key key={digit} onPress={() => pressDigit(digit)}>
         {digit}
       </Key>
     ))
@@ -115,7 +64,7 @@ export function Calculator() {
         </div>
         <div className="grid grid-cols-[auto_auto_auto_auto] gap-2">
           {mode === 'typing' ? (
-            <Key onPress={() => setExpression(expression.slice(0, -1))}>
+            <Key onPress={deleteLast}>
               <IconBackspace stroke={2} />
             </Key>
           ) : (
@@ -139,19 +88,13 @@ export function Calculator() {
             <IconMinus stroke={2} />
           </Key>
           {digitKeys('123')}
-          <Key highlighted onPress={pressPlus}>
+          <Key highlighted onPress={() => pressOperator('+')}>
             <IconPlus stroke={2} />
           </Key>
           <Key>
             <IconCalculator stroke={2} />
           </Key>
-          <Key
-            onPress={() => {
-              if (expression) press('0')
-            }}
-          >
-            0
-          </Key>
+          {digitKeys('0')}
           <Key onPress={pressDecimal}>.</Key>
           <Key highlighted onPress={calculate}>
             <IconEqual stroke={2} />
