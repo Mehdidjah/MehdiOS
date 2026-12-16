@@ -1,33 +1,44 @@
 'use client'
 
-import { lazy, Suspense, useState } from 'react'
-import { preloadApps } from './components/apps/registry'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BootScreen } from './components/desktop/boot-screen'
-import { LockScreen } from './components/desktop/lock-screen'
+import { isPhone, useIsPhone } from './hooks/use-is-phone'
 
 const loadDesktop = async () => ({
   default: (await import('./components/desktop')).Desktop,
 })
+const loadPhone = async () => ({
+  default: (await import('./components/phone')).Phone,
+})
 
 const Desktop = lazy(loadDesktop)
+const Phone = lazy(loadPhone)
 
+/** Only the version that fits the screen is downloaded. */
+const loadShell = () => (isPhone() ? loadPhone() : loadDesktop())
+
+/** macOS on computers and tablets, and iOS on phones. */
 export default function Home() {
-  const [screen, setScreen] = useState<'boot' | 'lock' | 'desktop'>('boot')
+  const [screen, setScreen] = useState<'boot' | 'lock' | 'unlocked'>('boot')
+  const Shell = useIsPhone() ? Phone : Desktop
 
-  const showLockScreen = () => {
+  useEffect(() => {
+    void loadShell()
+  }, [])
+
+  const finishBoot = async () => {
+    await loadShell()
     setScreen('lock')
-    // Downloaded now, so nothing is left to wait for after unlocking.
-    void loadDesktop()
-    preloadApps()
   }
 
-  if (screen === 'boot') return <BootScreen onFinish={showLockScreen} />
-  if (screen === 'lock') {
-    return <LockScreen onUnlock={() => setScreen('desktop')} />
-  }
+  if (screen === 'boot') return <BootScreen onFinish={finishBoot} />
   return (
-    <Suspense fallback={null}>
-      <Desktop />
+    <Suspense fallback={<div className="fixed inset-0 z-9999 bg-black" />}>
+      <Shell
+        isLocked={screen === 'lock'}
+        onLock={() => setScreen('lock')}
+        onUnlock={() => setScreen('unlocked')}
+      />
     </Suspense>
   )
 }

@@ -5,13 +5,11 @@ import { GlassLayer } from '@/app/components/ui/glass-layer'
 import { selectActiveWindow } from '@/app/features/windows'
 import { useMusicSync } from '@/app/hooks/use-music-sync'
 import { useSelector } from '@/app/store'
+import { BrightnessOverlay } from '../ui/brightness-overlay'
 import { AppleMenu } from './apple-menu'
 import { Clock } from './clock'
 import { ControlCenter } from './control-center'
 import { Weather } from './weather'
-
-/** Below this the screen would be too dark to find the slider again. */
-const MIN_BRIGHTNESS = 35
 
 /** Menus with the width from which the bar has room for them. */
 const menus = [
@@ -73,19 +71,5 @@ export function TopBar() {
       </div>
       <BrightnessOverlay />
     </>
-  )
-}
-
-/** Darkens the whole screen without filtering, and so repainting, the page. */
-function BrightnessOverlay() {
-  const brightness = useSelector((state) => state.settings.brightness)
-  if (brightness >= 100) return null
-
-  return (
-    <div
-      className="pointer-events-none fixed inset-0 z-[10000] bg-black"
-      data-brightness
-      style={{ opacity: 1 - Math.max(MIN_BRIGHTNESS, brightness) / 100 }}
-    />
   )
 }

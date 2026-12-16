@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from 'next'
 import { ThemeProvider } from 'next-themes'
 import type { ReactNode } from 'react'
 import { Wallpaper } from './components/desktop/wallpaper'
-import { Dock } from './components/dock'
-import { TopBar } from './components/top-bar'
 import './globals.css'
 import { ReduxProvider } from './providers/redux-provider'
 
@@ -19,6 +17,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
+  // Lets the phone version reach under the notch and the home indicator.
+  viewportFit: 'cover',
 }
 
 export const metadata: Metadata = {
@@ -66,9 +66,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <Wallpaper />
-            <TopBar />
             {children}
-            <Dock />
           </ThemeProvider>
         </ReduxProvider>
       </body>

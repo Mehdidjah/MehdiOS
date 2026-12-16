@@ -1,5 +1,8 @@
 'use client'
 
+import { preloadApps } from '@/app/components/apps/registry'
+import { Dock } from '@/app/components/dock'
+import { TopBar } from '@/app/components/top-bar'
 import { AppWindow } from '@/app/components/window/app-window'
 import { blurWindows } from '@/app/features/windows'
 import { useContextMenu } from '@/app/hooks/use-context-menu'
@@ -9,12 +12,32 @@ import { useEffect } from 'react'
 import { shallowEqual } from 'react-redux'
 import { DesktopIcon } from './desktop-icon'
 import { DesktopMenu } from './desktop-menu'
+import { LockScreen } from './lock-screen'
 
-const MIN_WIDTH = 320
+/** Shorter than this, windows have no room. Narrow screens get the phone. */
 const MIN_HEIGHT = 480
 
+/** MehdiOS on a computer: the menu bar, the desktop and the dock. */
+export function Desktop({
+  isLocked,
+  onUnlock,
+}: {
+  isLocked: boolean
+  onUnlock: () => void
+}) {
+  useEffect(preloadApps, [])
+
+  return (
+    <>
+      <TopBar />
+      {isLocked ? <LockScreen onUnlock={onUnlock} /> : <Windows />}
+      <Dock />
+    </>
+  )
+}
+
 /** The icons, the open windows and the right-click menu of the desktop. */
-export function Desktop() {
+function Windows() {
   const { height, width } = useViewport()
   const menu = useContextMenu()
   const openIds = useSelector(
@@ -27,7 +50,7 @@ export function Desktop() {
 
   useBlurOnOutsideClick()
 
-  if (width < MIN_WIDTH || height < MIN_HEIGHT) {
+  if (height < MIN_HEIGHT) {
     return <ScreenTooSmall height={height} width={width} />
   }
 
@@ -83,7 +106,7 @@ function ScreenTooSmall({ height, width }: { height: number; width: number }) {
         Screen size too small
       </h1>
       <h2 className="text-center text-xs font-medium text-rose-400 sm:text-sm md:text-xl">
-        Minimum: {MIN_WIDTH}x{MIN_HEIGHT}px
+        Minimum height: {MIN_HEIGHT}px
       </h2>
       <h2 className="text-center text-xs font-medium text-gray-400 sm:text-sm md:text-xl">
         Current: {width}x{height}px
