@@ -31,10 +31,11 @@ import {
   IconVideo,
   IconVolume,
 } from '@tabler/icons-react'
+import { Button, Glass, SearchField, Slider } from 'glisse'
 import Image from 'next/image'
 import {
   type ComponentType,
-  type ReactNode,
+  type CSSProperties,
   useEffect,
   useRef,
   useState,
@@ -62,6 +63,9 @@ const sectionTitleClass =
 
 const searchText = `${track.title} ${track.artist} ${track.album}`.toLowerCase()
 
+/** The color of filled sliders and buttons. */
+const roseAccent = { '--lg-fill': 'var(--color-rose-500)' } as CSSProperties
+
 const restartTrack = () => {
   getMusicPlayer().currentTime = 0
   playMusic()
@@ -80,7 +84,10 @@ export function Music() {
   const isTrackVisible = searchText.includes(query.trim().toLowerCase())
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[88px_minmax(0,1fr)] overflow-hidden bg-[#fafafa] text-[#292929] md:grid-cols-[224px_minmax(0,1fr)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7]">
+    <div
+      className="grid h-full min-h-0 grid-cols-[88px_minmax(0,1fr)] overflow-hidden bg-[#fafafa] text-[#292929] md:grid-cols-[224px_minmax(0,1fr)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7]"
+      style={roseAccent}
+    >
       <aside className="flex min-h-0 flex-col border-r border-black/8 bg-[#f5f5f7]/95 dark:border-white/8 dark:bg-[#252527]">
         <WindowDragArea className="flex h-[52px] shrink-0 items-center px-1.5 md:px-4">
           <WindowControls />
@@ -138,21 +145,15 @@ export function Music() {
       <section className="relative flex min-w-0 flex-col bg-white dark:bg-[#1c1c1e]">
         <header className="flex h-[52px] shrink-0 items-center justify-between border-b border-black/7 px-4 md:px-6 dark:border-white/7">
           <h1 className="text-[13px] font-bold">Songs</h1>
-          <label className="relative">
-            <IconSearch
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-black/40 dark:text-white/40"
-            />
-            <input
-              aria-label="Search songs"
-              className="h-7 w-36 rounded-full border border-black/10 bg-[#f6f6f6] pr-2 pl-8 text-[11px] outline-none focus:border-rose-300 sm:w-44 dark:border-white/10 dark:bg-white/8"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Find in Songs"
-              ref={searchRef}
-              type="search"
-              value={query}
-            />
-          </label>
+          <SearchField
+            aria-label="Search songs"
+            className="w-36! sm:w-44!"
+            onValueChange={setQuery}
+            placeholder="Find in Songs"
+            ref={searchRef}
+            size="sm"
+            value={query}
+          />
         </header>
 
         <div className="min-h-0 flex-1 scrollbar-none overflow-y-auto px-4 py-5 pb-32 md:px-6 md:py-6">
@@ -251,7 +252,10 @@ function Player() {
   const isPlaying = useSelector((state) => state.settings.isMusicPlaying)
 
   return (
-    <div className="absolute right-3 bottom-3 left-3 mx-auto flex max-w-[620px] items-center gap-3 rounded-full border border-black/10 bg-white/90 px-3 py-2 shadow-[0_12px_35px_rgba(0,0,0,0.18)] backdrop-blur-xl md:right-6 md:bottom-5 md:left-6 dark:border-white/10 dark:bg-[#343438]/92">
+    <Glass
+      className="absolute! right-3 bottom-3 left-3 mx-auto flex max-w-[620px] items-center gap-3 rounded-full px-3 py-2 md:right-6 md:bottom-5 md:left-6"
+      variant="regular"
+    >
       <Image
         alt="Starboy artwork"
         className="size-11 shrink-0 rounded-md object-cover"
@@ -261,53 +265,35 @@ function Player() {
       />
       <div className="min-w-0 flex-1">
         <p className="truncate text-[13px] font-semibold">{track.title}</p>
-        <p className="truncate text-[11px] text-black/55 dark:text-white/55">
-          {track.artist}
-        </p>
+        <p className="truncate text-[11px] text-(--lg-muted)">{track.artist}</p>
         <ProgressSlider />
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <SkipButton label="Previous track: restart Starboy">
-          <IconPlayerSkipBackFilled className="size-4" />
-        </SkipButton>
-        <button
+        {/* Both skip buttons restart the song, since there is only one. */}
+        <Button
+          aria-label="Previous track: restart Starboy"
+          icon={<IconPlayerSkipBackFilled />}
+          onClick={restartTrack}
+          size="md"
+        />
+        <Button
           aria-label={isPlaying ? 'Pause Starboy' : 'Play Starboy'}
-          className="rounded-full bg-rose-500 p-2.5 text-white shadow-sm transition hover:bg-rose-600"
+          icon={
+            isPlaying ? <IconPlayerPauseFilled /> : <IconPlayerPlayFilled />
+          }
           onClick={togglePlayback}
-          type="button"
-        >
-          {isPlaying ? (
-            <IconPlayerPauseFilled className="size-4" />
-          ) : (
-            <IconPlayerPlayFilled className="size-4" />
-          )}
-        </button>
-        <SkipButton label="Next track: restart Starboy">
-          <IconPlayerSkipForwardFilled className="size-4" />
-        </SkipButton>
+          size="lg"
+          variant="filled"
+        />
+        <Button
+          aria-label="Next track: restart Starboy"
+          icon={<IconPlayerSkipForwardFilled />}
+          onClick={restartTrack}
+          size="md"
+        />
       </div>
       <VolumeSlider />
-    </div>
-  )
-}
-
-/** Both skip buttons restart the song, since there is only one. */
-function SkipButton({
-  children,
-  label,
-}: {
-  children: ReactNode
-  label: string
-}) {
-  return (
-    <button
-      aria-label={label}
-      className="rounded-full p-2 hover:bg-black/6 dark:hover:bg-white/10"
-      onClick={restartTrack}
-      type="button"
-    >
-      {children}
-    </button>
+    </Glass>
   )
 }
 
@@ -343,25 +329,24 @@ function ProgressSlider() {
     }
   }, [])
 
+  // On a phone the slider needs the room of the times.
   const timeClass =
-    'w-8 text-[10px] text-black/45 tabular-nums dark:text-white/45'
+    'hidden w-8 text-[10px] text-(--lg-muted) tabular-nums sm:block'
 
   return (
-    <div className="mt-1 flex items-center gap-2">
+    <div className="flex items-center gap-2">
       <span className={`text-right ${timeClass}`}>
         {formatDuration(currentTime)}
       </span>
-      <input
+      {/* Taller than its track, to be easy to press. */}
+      <Slider
         aria-label="Song progress"
-        className="h-1.5 min-w-0 flex-1 accent-rose-500"
+        className="-mt-2 -mb-3"
         max={duration}
-        min="0"
-        onChange={(event) => {
-          if (duration)
-            getMusicPlayer().currentTime = Number(event.target.value)
+        onValueChange={(seconds) => {
+          if (duration) getMusicPlayer().currentTime = seconds
         }}
-        step="0.1"
-        type="range"
+        step={0.1}
         value={Math.min(currentTime, duration)}
       />
       <span className={timeClass}>
@@ -376,20 +361,14 @@ function VolumeSlider() {
   const volume = useSelector((state) => state.settings.volume)
 
   return (
-    <label className="hidden items-center gap-1.5 lg:flex">
-      <IconVolume
-        aria-hidden
-        className="size-4 text-black/55 dark:text-white/55"
-      />
-      <input
+    <div className="hidden items-center gap-1.5 pr-2 lg:flex">
+      <IconVolume aria-hidden className="size-4 text-(--lg-muted)" />
+      <Slider
         aria-label="Music volume"
-        className="w-16 accent-rose-500"
-        max="100"
-        min="0"
-        onChange={(event) => dispatch(setVolume(Number(event.target.value)))}
-        type="range"
+        className="w-24!"
+        onValueChange={(value) => dispatch(setVolume(value))}
         value={volume}
       />
-    </label>
+    </div>
   )
 }

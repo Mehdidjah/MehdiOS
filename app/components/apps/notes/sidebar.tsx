@@ -1,6 +1,7 @@
 import { WindowControls } from '@/app/components/window/window-controls'
 import { WindowDragArea } from '@/app/components/window/window-drag-area'
 import { IconLayoutSidebarLeftCollapse } from '@tabler/icons-react'
+import { Button } from 'glisse'
 import { folderSections, type NoteFolder } from './folders'
 import type { Note } from './note'
 
@@ -56,14 +57,14 @@ export function Sidebar({
     <aside className="m-2 mr-0 flex w-[88px] shrink-0 flex-col overflow-hidden rounded-2xl border border-black/8 bg-[rgba(250,250,248,0.9)] shadow-sm md:w-52 dark:border-white/8 dark:bg-[rgba(37,37,37,0.9)]">
       <WindowDragArea className="flex h-[60px] shrink-0 items-center justify-center px-1 md:justify-between md:px-4">
         <WindowControls />
-        <button
-          aria-label="Hide Notes sidebar"
-          className="hidden rounded-md p-1 text-zinc-500 transition hover:bg-black/5 hover:text-zinc-800 md:flex dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white"
-          onClick={onHide}
-          type="button"
-        >
-          <IconLayoutSidebarLeftCollapse className="size-4" stroke={1.7} />
-        </button>
+        <span className="hidden md:block">
+          <Button
+            aria-label="Hide Notes sidebar"
+            icon={<IconLayoutSidebarLeftCollapse stroke={1.7} />}
+            onClick={onHide}
+            size="sm"
+          />
+        </span>
       </WindowDragArea>
 
       <nav

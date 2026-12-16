@@ -1,6 +1,7 @@
 'use client'
 
 import { IconClock } from '@tabler/icons-react'
+import { Button } from 'glisse'
 import { type ChangeEvent, useEffect, useState } from 'react'
 import { typingTexts } from './typing-texts'
 
@@ -77,13 +78,9 @@ function Round({ onRestart }: { onRestart: () => void }) {
             <h2>Missed: {score.missed}</h2>
           </div>
           <div className="flex items-center gap-2 font-medium sm:gap-4">
-            <button
-              className="bg-primary rounded-sm px-3 py-1.5 text-xs font-medium text-white sm:px-4 sm:py-2 sm:text-sm"
-              onClick={onRestart}
-              type="button"
-            >
+            <Button onClick={onRestart} size="md" variant="filled">
               Restart
-            </button>
+            </Button>
             <h4 className="flex items-center gap-1 rounded-sm bg-white px-2 py-1 text-sm font-medium sm:px-3 sm:py-1.5 sm:text-base dark:bg-black">
               <IconClock className="size-4 sm:size-5" />
               {secondsLeft}s

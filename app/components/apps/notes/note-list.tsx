@@ -1,4 +1,5 @@
-import { IconDots, IconNotes, IconSearch } from '@tabler/icons-react'
+import { IconDots, IconNotes } from '@tabler/icons-react'
+import { Button, SearchField } from 'glisse'
 import {
   formatShortDate,
   getDaysAgo,
@@ -86,21 +87,14 @@ export function NoteList({
         <IconDots aria-hidden className="size-4 text-zinc-400" stroke={1.7} />
       </header>
 
-      <label className="mx-2 mt-2 flex shrink-0 items-center gap-1.5 rounded-full bg-black/4 px-3 py-1.5 dark:bg-white/6">
-        <IconSearch
-          aria-hidden
-          className="size-3.5 text-zinc-400"
-          stroke={1.8}
-        />
-        <input
+      <div className="mx-2 mt-2 shrink-0">
+        <SearchField
           aria-label="Search notes"
-          className="min-w-0 flex-1 bg-transparent text-[12px] text-zinc-800 outline-hidden placeholder:text-zinc-400 dark:text-white dark:placeholder:text-zinc-500"
-          onChange={(event) => onSearch(event.target.value)}
-          placeholder="Search"
-          type="search"
+          onValueChange={onSearch}
+          size="sm"
           value={searchTerm}
         />
-      </label>
+      </div>
 
       <div className="min-h-0 flex-1 scrollbar-none overflow-y-auto px-2 py-3">
         {groups.map((group) => (
@@ -130,13 +124,14 @@ export function NoteList({
             <p className="mt-2 text-[12px] font-medium text-zinc-500 dark:text-zinc-400">
               No notes found
             </p>
-            <button
-              className="mt-3 rounded-full bg-amber-500 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-amber-600"
+            <Button
+              className="mt-3"
               onClick={onCreate}
-              type="button"
+              size="sm"
+              variant="filled"
             >
               Create Note
-            </button>
+            </Button>
           </div>
         )}
       </div>

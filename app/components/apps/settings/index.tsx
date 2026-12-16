@@ -4,7 +4,7 @@ import { WindowControls } from '@/app/components/window/window-controls'
 import { WindowDragArea } from '@/app/components/window/window-drag-area'
 import { author } from '@/app/data/author'
 import { settingsIconSrc } from '@/app/utils/icons'
-import { IconSearch } from '@tabler/icons-react'
+import { SearchField } from 'glisse'
 import Image from 'next/image'
 import { type KeyboardEvent, useRef, useState } from 'react'
 import { AppearancePanel } from './appearance-panel'
@@ -76,21 +76,14 @@ export function Settings() {
           <WindowControls />
         </WindowDragArea>
 
-        <label className="relative mx-2.5 mb-2 hidden shrink-0 md:block">
-          <IconSearch
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-2 size-[13px] -translate-y-1/2 text-black/35 dark:text-white/35"
-            stroke={2.2}
-          />
-          <input
+        <div className="mx-2.5 mb-2 hidden shrink-0 md:block">
+          <SearchField
             aria-label="Search settings"
-            className="h-[25px] w-full rounded-[5px] border border-black/10 bg-white/75 pr-2 pl-[26px] text-[12px] outline-hidden transition placeholder:text-black/35 focus:border-black/15 focus:bg-white/90 dark:border-white/8 dark:bg-[rgba(40,40,42,0.5)] dark:text-white/92 dark:placeholder:text-white/32 dark:focus:border-white/14 dark:focus:bg-white/10"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
-            type="search"
+            onValueChange={setQuery}
+            size="sm"
             value={query}
           />
-        </label>
+        </div>
 
         <button
           aria-label={`Open General settings for ${author.name}`}
