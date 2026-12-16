@@ -6,20 +6,12 @@ import { WindowDragArea } from '@/app/components/window/window-drag-area'
 import { openUrlTab } from '@/app/features/chrome'
 import { emptyTrash } from '@/app/features/trash'
 import { openWindow, putBack } from '@/app/features/windows'
-import { useClickOutside } from '@/app/hooks/use-click-outside'
 import { useDispatch, useSelector } from '@/app/store'
 import { iconSrc } from '@/app/utils/icons'
+import { Menu, type MenuEntry, SearchField, SegmentedControl } from 'glisse'
 import Image from 'next/image'
-import { useRef, useState } from 'react'
-import {
-  MenuButton,
-  MenuSeparator,
-  NavigationButton,
-  SearchField,
-  SidebarItem,
-  ToolbarButton,
-  ViewButton,
-} from './controls'
+import { type CSSProperties, useState } from 'react'
+import { SidebarItem, ToolbarButton } from './controls'
 import { FinderIcon } from './icons'
 import {
   filterItems,
@@ -38,6 +30,20 @@ interface FinderTab {
   historyIndex: number
 }
 
+/** Narrower segments and a smaller menu button, to fit one toolbar. */
+const viewControlSize = { '--lg-tab-width': '30px' } as CSSProperties
+const menuSize = { '--lg-control-size': '28px' } as CSSProperties
+
+const viewItems = viewModes.map(({ icon, label, mode }) => ({
+  label: (
+    <>
+      <FinderIcon name={icon} size={14} />
+      <span className="sr-only">{label}</span>
+    </>
+  ),
+  value: mode,
+}))
+
 const getTabLocation = ({ history, historyIndex }: FinderTab) =>
   getLocation(history[historyIndex])
 
@@ -46,8 +52,6 @@ export function Finder() {
   const { id, tile } = useWindow()
   const dispatch = useDispatch()
   const trashedFolders = useSelector((state) => state.trash.items)
-  const menuRef = useRef<HTMLDivElement>(null)
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [viewMode, setViewMode] = useState<FinderViewMode>('grid')
   const [tabs, setTabs] = useState<FinderTab[]>(() => [
     {
@@ -68,8 +72,6 @@ export function Finder() {
     searchQuery
   )
   const selectedItem = items.find((item) => item.id === selectedItemId) ?? null
-
-  useClickOutside(() => setIsMenuOpen(false), menuRef)
 
   const updateActiveTab = (changes: Partial<FinderTab>) => {
     setTabs(
@@ -117,6 +119,49 @@ export function Finder() {
     }
   }
 
+  const menuItems: MenuEntry[] = [
+    { label: 'New Tab', onSelect: addTab },
+    ...(selectedItem
+      ? [
+          {
+            label: isTrash ? 'Put Back' : 'Open',
+            onSelect: () => openItem(selectedItem),
+          },
+        ]
+      : []),
+    ...(isTrash && trashedFolders.length > 0
+      ? [
+          {
+            destructive: true,
+            label: 'Empty Trash',
+            onSelect: () => dispatch(emptyTrash()),
+          },
+        ]
+      : []),
+    'separator',
+    { label: 'Tile Left', onSelect: () => tile('left') },
+    { label: 'Tile Right', onSelect: () => tile('right') },
+  ]
+  const viewControl = (
+    <SegmentedControl
+      aria-label="View"
+      items={viewItems}
+      onValueChange={(mode) => setViewMode(mode as FinderViewMode)}
+      size="sm"
+      style={viewControlSize}
+      value={viewMode}
+    />
+  )
+  const searchField = (
+    <SearchField
+      aria-label={`Search ${location.label}`}
+      className="max-w-none!"
+      onValueChange={search}
+      size="sm"
+      value={searchQuery}
+    />
+  )
+
   return (
     <div className="relative flex h-full min-h-0 bg-white text-gray-800 transition-colors duration-150 select-none dark:bg-[#1E1E1E] dark:text-gray-200">
       <aside
@@ -152,7 +197,7 @@ export function Finder() {
         >
           <div className="flex items-center gap-4">
             <div className="flex shrink-0 items-center gap-1.5">
-              <NavigationButton
+              <ToolbarButton
                 disabled={activeTab.historyIndex === 0}
                 icon="back"
                 label="Back"
@@ -160,7 +205,7 @@ export function Finder() {
                   updateActiveTab({ historyIndex: activeTab.historyIndex - 1 })
                 }
               />
-              <NavigationButton
+              <ToolbarButton
                 disabled={
                   activeTab.historyIndex === activeTab.history.length - 1
                 }
@@ -176,32 +221,15 @@ export function Finder() {
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 lg:gap-4">
-            <div className="hidden shrink-0 items-center rounded-xl border border-[#D5D5D5] bg-[#EBEBEB] p-0.5 shadow-sm transition md:flex dark:border-white/10 dark:bg-[#1E1E1E]">
-              {viewModes.map(({ icon, label, mode }) => (
-                <ViewButton
-                  active={viewMode === mode}
-                  icon={icon}
-                  key={mode}
-                  label={label}
-                  onClick={() => setViewMode(mode)}
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="hidden md:block">{viewControl}</div>
+            <div className="flex items-center gap-1">
+              <div className="hidden items-center gap-1 lg:flex">
+                <ToolbarButton
+                  icon="plus"
+                  label="New Finder tab"
+                  onClick={addTab}
                 />
-              ))}
-            </div>
-
-            <button
-              aria-label="New Finder tab"
-              className="hidden items-center gap-0.5 rounded-lg border border-[#D5D5D5] px-1.5 py-1 text-[11px] text-gray-700 transition hover:bg-black/5 lg:flex dark:border-white/10 dark:text-gray-300 dark:hover:bg-white/5"
-              onClick={addTab}
-              title="New Finder tab"
-              type="button"
-            >
-              <FinderIcon name="grid" size={13} />
-              <FinderIcon name="chevron-down" size={10} />
-            </button>
-
-            <div className="flex items-center gap-1.5">
-              <div className="hidden items-center gap-1.5 lg:flex">
                 <ToolbarButton
                   disabled
                   icon="share"
@@ -214,81 +242,20 @@ export function Finder() {
                   onClick={() => setViewMode('columns')}
                 />
               </div>
-              <div
-                className="relative flex shrink-0 items-center"
-                ref={menuRef}
-              >
-                <ToolbarButton
-                  active={isMenuOpen}
-                  icon="more"
-                  label="More Finder actions"
-                  onClick={() => setIsMenuOpen(!isMenuOpen)}
-                />
-                {isMenuOpen && (
-                  <div
-                    className="absolute top-9 right-0 z-50 w-40 rounded-lg border border-[#D5D5D5] bg-white py-1 text-[12px] text-gray-700 shadow-lg dark:border-white/10 dark:bg-[#1E1E1E] dark:text-gray-300"
-                    onClick={() => setIsMenuOpen(false)}
-                    role="menu"
-                  >
-                    <div className="md:hidden">
-                      {viewModes.map(({ label, mode }) => (
-                        <MenuButton
-                          key={mode}
-                          label={label}
-                          onClick={() => setViewMode(mode)}
-                        />
-                      ))}
-                      <MenuSeparator />
-                    </div>
-                    <MenuButton label="New Tab" onClick={addTab} />
-                    {selectedItem && (
-                      <MenuButton
-                        label={isTrash ? 'Put Back' : 'Open'}
-                        onClick={() => openItem(selectedItem)}
-                      />
-                    )}
-                    {isTrash && trashedFolders.length > 0 && (
-                      <MenuButton
-                        danger
-                        label="Empty Trash"
-                        onClick={() => dispatch(emptyTrash())}
-                      />
-                    )}
-                    <MenuSeparator />
-                    <MenuButton
-                      label="Tile Left"
-                      onClick={() => tile('left')}
-                    />
-                    <MenuButton
-                      label="Tile Right"
-                      onClick={() => tile('right')}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <label className="relative hidden shrink-0 items-center xl:flex">
-              <SearchField
-                className="w-40 py-1"
-                label={`Search ${location.label}`}
-                onChange={search}
-                value={searchQuery}
+              <Menu
+                aria-label="More Finder actions"
+                items={menuItems}
+                style={menuSize}
               />
-            </label>
+            </div>
+            <div className="hidden w-32 xl:block">{searchField}</div>
           </div>
         </WindowDragArea>
 
-        <label className="flex h-9 shrink-0 items-center border-b border-[#E5E5E5] bg-[#F9F9F9] px-3 xl:hidden dark:border-white/10 dark:bg-[#191919]">
-          <span className="relative flex w-full items-center">
-            <SearchField
-              className="h-7 w-full"
-              label={`Search ${location.label}`}
-              onChange={search}
-              value={searchQuery}
-            />
-          </span>
-        </label>
+        <div className="flex h-10 shrink-0 items-center gap-2 border-b border-[#E5E5E5] bg-[#F9F9F9] px-3 xl:hidden dark:border-white/10 dark:bg-[#191919]">
+          <div className="min-w-0 flex-1">{searchField}</div>
+          <div className="md:hidden">{viewControl}</div>
+        </div>
 
         {tabs.length > 1 && (
           <div className="flex h-8 min-w-0 shrink-0 items-stretch border-b border-[#E5E5E5] bg-[#F9F9F9] dark:border-white/10 dark:bg-[#191919]">
