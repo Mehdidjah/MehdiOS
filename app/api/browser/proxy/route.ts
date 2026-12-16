@@ -1,3 +1,5 @@
+import { lookup } from 'node:dns/promises'
+import { isIP } from 'node:net'
 import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
@@ -5,20 +7,73 @@ export const dynamic = 'force-dynamic'
 const USER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15 MehdiOSProxy/1.0'
 const PROXY_PATH = '/api/browser/proxy'
-const BLOCKED_HOST_PATTERNS = [
-  /^localhost$/i,
-  /^0\.0\.0\.0$/,
-  /^127\./,
-  /^10\./,
-  /^169\.254\./,
-  /^172\.(1[6-9]|2\d|3[0-1])\./,
-  /^192\.168\./,
-  /^\[?::1\]?$/,
-  /\.local$/i,
-]
+const MAX_REDIRECTS = 5
 
-const isBlockedHost = (hostname: string) =>
-  BLOCKED_HOST_PATTERNS.some((pattern) => pattern.test(hostname))
+// Proxied pages are served from this app's origin, so the sandbox directive
+// forces them into an opaque origin: they can run scripts but can never read
+// MehdiOS storage or script the parent window, even when opened directly.
+const SANDBOX_POLICY =
+  'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals'
+
+const isPrivateIPv4 = (address: string) => {
+  const [a, b, c] = address.split('.').map(Number)
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 192 && b === 0 && (c === 0 || c === 2)) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224
+  )
+}
+
+const isPrivateAddress = (address: string): boolean => {
+  const normalized = address.toLowerCase().replace(/^\[|\]$/g, '')
+
+  if (isIP(normalized) === 4) return isPrivateIPv4(normalized)
+
+  const mappedDotted = normalized.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
+  if (mappedDotted) return isPrivateIPv4(mappedDotted[1])
+
+  const mappedHex = normalized.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/)
+  if (mappedHex) {
+    const high = Number.parseInt(mappedHex[1], 16)
+    const low = Number.parseInt(mappedHex[2], 16)
+    return isPrivateIPv4(
+      `${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`
+    )
+  }
+
+  return (
+    normalized.startsWith('::') ||
+    /^f[cd]/.test(normalized) ||
+    /^fe[89ab]/.test(normalized) ||
+    normalized.startsWith('ff')
+  )
+}
+
+// Rejects hosts that resolve to loopback, private, link-local or otherwise
+// internal addresses, so the proxy cannot be used to reach the server's network.
+const isPublicHost = async (hostname: string) => {
+  const host = hostname.replace(/^\[|\]$/g, '')
+
+  if (isIP(host)) return !isPrivateAddress(host)
+  if (/(^|\.)(localhost|local|internal)$/i.test(host)) return false
+
+  try {
+    const addresses = await lookup(host, { all: true, verbatim: true })
+    return (
+      addresses.length > 0 &&
+      addresses.every(({ address }) => !isPrivateAddress(address))
+    )
+  } catch {
+    return false
+  }
+}
 
 const escapeHtml = (value: string) =>
   value
@@ -28,19 +83,74 @@ const escapeHtml = (value: string) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
 
-const injectProxyShell = (html: string, targetUrl: string) => {
+const injectProxyShell = (
+  html: string,
+  targetUrl: string,
+  proxyEndpoint: string
+) => {
   const shell = `
 <base href="${escapeHtml(targetUrl)}">
 <script>
 (() => {
+  // The sandbox has no real storage; give pages throwaway in-memory versions so
+  // sites that read localStorage or cookies at startup still render.
+  const createMemoryStorage = () => {
+    const data = new Map();
+    return {
+      get length() { return data.size; },
+      key: (index) => [...data.keys()][index] ?? null,
+      getItem: (key) => (data.has(String(key)) ? data.get(String(key)) : null),
+      setItem: (key, value) => { data.set(String(key), String(value)); },
+      removeItem: (key) => { data.delete(String(key)); },
+      clear: () => { data.clear(); },
+    };
+  };
+  for (const name of ['localStorage', 'sessionStorage']) {
+    try { void window[name]; } catch {
+      try { Object.defineProperty(window, name, { configurable: true, value: createMemoryStorage() }); } catch {}
+    }
+  }
+  try { void document.cookie; } catch {
+    const cookies = new Map();
+    try {
+      Object.defineProperty(document, 'cookie', {
+        configurable: true,
+        get: () => [...cookies].map(([key, value]) => key + '=' + value).join('; '),
+        set: (raw) => {
+          const [pair, ...attributes] = String(raw).split(';');
+          const separator = pair.indexOf('=');
+          const key = (separator === -1 ? '' : pair.slice(0, separator)).trim();
+          const value = (separator === -1 ? pair : pair.slice(separator + 1)).trim();
+          const expired = attributes.some((attribute) => {
+            const [attrName, ...rest] = attribute.split('=');
+            const attrValue = rest.join('=').trim();
+            const lower = attrName.trim().toLowerCase();
+            return (lower === 'max-age' && Number(attrValue) <= 0) ||
+              (lower === 'expires' && Date.parse(attrValue) < Date.now());
+          });
+          if (expired) cookies.delete(key); else cookies.set(key, value);
+        },
+      });
+    } catch {}
+  }
+
+  // Client routers resolve history URLs against the injected <base>, which
+  // points at another origin and throws. Keep the state change, drop the URL.
+  for (const method of ['pushState', 'replaceState']) {
+    const original = history[method].bind(history);
+    history[method] = (state, title, url) => {
+      try { return original(state, title, url); } catch { return original(state, title); }
+    };
+  }
+
   const targetUrl = ${JSON.stringify(targetUrl)};
-  const proxyPath = ${JSON.stringify(PROXY_PATH)};
-  const proxyUrl = (url) => \`\${proxyPath}?url=\${encodeURIComponent(url)}\`;
+  const proxyEndpoint = ${JSON.stringify(proxyEndpoint)};
+  const proxyUrl = (url) => \`\${proxyEndpoint}?url=\${encodeURIComponent(url)}\`;
   const postState = (url = targetUrl) => {
     try {
       window.parent.postMessage(
         { type: 'browser:page', url, title: document.title || '' },
-        window.location.origin
+        new URL(proxyEndpoint).origin
       );
     } catch {}
   };
@@ -94,59 +204,72 @@ const injectProxyShell = (html: string, targetUrl: string) => {
 const parseTargetUrl = (rawUrl: string) => {
   try {
     const url = new URL(rawUrl)
-
-    if (!['http:', 'https:'].includes(url.protocol) || isBlockedHost(url.hostname)) {
-      return null
-    }
-
-    return url
+    return ['http:', 'https:'].includes(url.protocol) ? url : null
   } catch {
     return null
   }
 }
 
+const blockedResponse = (status: number) =>
+  NextResponse.json(
+    { error: 'This page cannot be opened in Safari.' },
+    { status, headers: { 'content-security-policy': SANDBOX_POLICY } }
+  )
+
 export async function GET(request: NextRequest) {
   const rawUrl = request.nextUrl.searchParams.get('url')?.trim() ?? ''
-  const targetUrl = parseTargetUrl(rawUrl)
+  let targetUrl = parseTargetUrl(rawUrl)
 
   if (!targetUrl) {
-    return NextResponse.json(
-      { error: 'This page cannot be opened in Safari.' },
-      { status: 400 }
-    )
+    return blockedResponse(400)
   }
 
   try {
-    const response = await fetch(targetUrl, {
-      cache: 'no-store',
-      headers: {
-        accept: request.headers.get('accept') ?? '*/*',
-        'accept-language': 'en-US,en;q=0.9',
-        'user-agent': USER_AGENT,
-      },
-      redirect: 'follow',
-    })
+    // Follow redirects by hand so every hop is checked before it is fetched.
+    let response: Response | null = null
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      if (!(await isPublicHost(targetUrl.hostname))) {
+        return blockedResponse(403)
+      }
 
-    const finalUrl = parseTargetUrl(response.url || targetUrl.toString())
-    if (!finalUrl) {
-      return NextResponse.json(
-        { error: 'This page cannot be opened in Safari.' },
-        { status: 403 }
-      )
+      response = await fetch(targetUrl, {
+        cache: 'no-store',
+        headers: {
+          accept: request.headers.get('accept') ?? '*/*',
+          'accept-language': 'en-US,en;q=0.9',
+          'user-agent': USER_AGENT,
+        },
+        redirect: 'manual',
+      })
+
+      const location = response.headers.get('location')
+      if (response.status < 300 || response.status >= 400 || !location) break
+
+      const nextUrl = parseTargetUrl(new URL(location, targetUrl).toString())
+      if (!nextUrl) return blockedResponse(403)
+      targetUrl = nextUrl
+      response = null
+    }
+
+    if (!response) {
+      return blockedResponse(508)
     }
 
     const contentType = response.headers.get('content-type') ?? 'text/html; charset=utf-8'
     const headers = new Headers({
       'cache-control': 'no-store',
+      'content-security-policy': SANDBOX_POLICY,
       'content-type': contentType,
+      'x-content-type-options': 'nosniff',
     })
 
     if (contentType.includes('text/html')) {
       const html = await response.text()
-      return new NextResponse(injectProxyShell(html, finalUrl.toString()), {
-        headers,
-        status: response.status,
-      })
+      const proxyEndpoint = new URL(PROXY_PATH, request.nextUrl.origin).toString()
+      return new NextResponse(
+        injectProxyShell(html, targetUrl.toString(), proxyEndpoint),
+        { headers, status: response.status }
+      )
     }
 
     const body = await response.arrayBuffer()

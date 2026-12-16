@@ -81,7 +81,7 @@ export default function Home() {
   useGSAP(() => {
     gsap.to(loaderRef.current, {
       width: '100%',
-      duration: 2,
+      duration: 0.8,
       onComplete: () => {
         setScreen('lock')
       },

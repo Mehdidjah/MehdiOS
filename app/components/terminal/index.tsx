@@ -4,6 +4,7 @@ import { IconBrandNodejs, IconTerminal } from '@tabler/icons-react'
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { commandsHelp } from '@/app/features/terminal/terminal-commands'
 import { closeFolder, openFolder } from '@/app/features/window-slice'
+import { runJavaScript } from '@/app/utils/run-javascript'
 
 export function Terminal() {
   const inputRef = useRef<HTMLInputElement>(null)
@@ -56,40 +57,10 @@ export function Terminal() {
       
       if (!trimmedPrompt) return
 
-      try {
-        const res = await fetch('/api/execute', {
-          body: JSON.stringify({ code: trimmedPrompt }),
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        })
-
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`)
-        }
-
-        const json = await res.json()
-        dispatch(
-          runNode({
-            command: trimmedPrompt,
-            console: json?.console || '',
-            error: json?.error || json?.message || '',
-          })
-        )
-      } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Failed to execute code'
-        dispatch(
-          runNode({
-            command: trimmedPrompt,
-            console: '',
-            error: errorMessage,
-          })
-        )
-        console.error('Terminal execution error:', error)
-      } finally {
-        setNodePrompt('')
-      }
+      e.preventDefault()
+      setNodePrompt('')
+      const output = await runJavaScript(trimmedPrompt)
+      dispatch(runNode({ command: trimmedPrompt, ...output }))
     }
   }
 
@@ -166,6 +137,11 @@ export function Terminal() {
                     {c}
                   </p>
                 ))}
+              {command.result && (
+                <p className="font-mono whitespace-pre-wrap text-sky-500">
+                  {command.result}
+                </p>
+              )}
               <p className="text-red-500">{command.error}</p>
             </div>
           </div>

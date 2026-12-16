@@ -83,49 +83,33 @@ const isWithinDays = (dateString: string, days: number) => {
   return Date.now() - time <= days * DAY_IN_MS
 }
 
+// A note is stored as "title\n\nbody". The first line is always the title,
+// kept verbatim while editing, so typed spaces survive and clearing the title
+// never pulls the first body line up into it.
 const splitNoteContent = (content: string) => {
   const normalizedContent = content.replace(/\r\n/g, '\n')
-  const lines = normalizedContent.split('\n')
-  const firstMeaningfulLineIndex = lines.findIndex(
-    (line) => line.trim().length > 0
-  )
+  const titleEnd = normalizedContent.indexOf('\n')
 
-  if (firstMeaningfulLineIndex === -1) {
-    return {
-      title: '',
-      body: '',
-    }
+  if (titleEnd === -1) {
+    return { title: normalizedContent, body: '' }
   }
 
-  const title = lines[firstMeaningfulLineIndex].trim()
-  const body = lines
-    .slice(firstMeaningfulLineIndex + 1)
-    .join('\n')
-    .replace(/^\n+/, '')
+  const rest = normalizedContent.slice(titleEnd + 1)
 
-  return { title, body }
+  return {
+    title: normalizedContent.slice(0, titleEnd),
+    body: rest.startsWith('\n') ? rest.slice(1) : rest,
+  }
 }
 
-const composeNoteContent = (title: string, body: string) => {
-  const trimmedTitle = title.trim()
-  const normalizedBody = body.replace(/^\n+/, '')
-
-  if (trimmedTitle && normalizedBody) {
-    return `${trimmedTitle}\n\n${normalizedBody}`
-  }
-
-  if (trimmedTitle) {
-    return trimmedTitle
-  }
-
-  return normalizedBody
-}
+const composeNoteContent = (title: string, body: string) =>
+  body ? `${title}\n\n${body}` : title
 
 const getDisplayTitle = (content: string) => {
   const { title, body } = splitNoteContent(content)
 
-  if (title) {
-    return title
+  if (title.trim()) {
+    return title.trim()
   }
 
   if (body.trim()) {
@@ -456,7 +440,7 @@ export function INotes() {
     const id = crypto.randomUUID()
     const note: INote = {
       id,
-      content: 'Untitled Note\n\nStart writing here...',
+      content: '',
       updatedAt: new Date().toISOString(),
     }
 

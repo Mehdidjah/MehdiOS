@@ -18,44 +18,12 @@ export function TypingMaster() {
   const [result, setResult] = useState({ wpm: 0, ws: 0 })
   const [paragraph, setParagraph] = useState(singleLine)
 
+  // The countdown depends only on the status, so keystrokes never reset it.
   useEffect(() => {
-    if (status === 'idle') {
-      if (intervalRef.current !== null) {
-        clearInterval(intervalRef.current)
-        intervalRef.current = null
-      }
-      return
-    }
+    if (status !== 'typing') return
 
     intervalRef.current = window.setInterval(() => {
-      setTimer((prev) => {
-        if (prev <= 1) {
-          if (intervalRef.current !== null) {
-            clearInterval(intervalRef.current)
-            intervalRef.current = null
-          }
-
-          const fullText = resultText ? `${resultText} ${typing}` : typing
-          const resultArr = fullText.trim().split(/\s+/).filter(Boolean)
-          const paraArr = paragraph.trim().split(/\s+/).filter(Boolean)
-
-          const newResult = { wpm: 0, ws: 0 }
-          const maxLength = Math.min(resultArr.length, paraArr.length)
-          
-          for (let i = 0; i < maxLength; i++) {
-            if (resultArr[i] === paraArr[i]) {
-              newResult.wpm++
-            } else {
-              newResult.ws++
-            }
-          }
-
-          setResult(newResult)
-          setStatus('idle')
-          return 0
-        }
-        return prev - 1
-      })
+      setTimer((prev) => Math.max(prev - 1, 0))
     }, 1000)
 
     return () => {
@@ -64,7 +32,29 @@ export function TypingMaster() {
         intervalRef.current = null
       }
     }
-  }, [status, resultText, typing, paragraph])
+  }, [status])
+
+  useEffect(() => {
+    if (status !== 'typing' || timer > 0) return
+
+    const fullText = resultText ? `${resultText} ${typing}` : typing
+    const resultArr = fullText.trim().split(/\s+/).filter(Boolean)
+    const paraArr = paragraph.trim().split(/\s+/).filter(Boolean)
+
+    const newResult = { wpm: 0, ws: 0 }
+    const maxLength = Math.min(resultArr.length, paraArr.length)
+
+    for (let i = 0; i < maxLength; i++) {
+      if (resultArr[i] === paraArr[i]) {
+        newResult.wpm++
+      } else {
+        newResult.ws++
+      }
+    }
+
+    setResult(newResult)
+    setStatus('idle')
+  }, [paragraph, resultText, status, timer, typing])
 
   const handleRestart = useCallback(() => {
     const index = Math.floor(Math.random() * typingTexts.length)

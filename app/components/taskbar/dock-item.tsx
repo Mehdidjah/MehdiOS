@@ -81,6 +81,7 @@ export function DockItem({
           alt={name}
           src={iconSrc}
           fill
+          loading="eager"
           sizes="57.6px"
           className={`${customClassName || 'object-cover object-center'} relative z-10`}
           style={{ willChange: 'width' }}

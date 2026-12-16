@@ -4,18 +4,22 @@ import { clock_utils } from '@/app/utils'
 import { useEffect, useState } from 'react'
 
 export function TaskbarClock() {
+  // Starts empty: the page is prerendered at build time, so a server-side
+  // time would never match the visitor's clock and break hydration.
   const [clock, setClock] = useState<{ time: string; date: string }>({
-    time: clock_utils.getCurrentTime(),
-    date: clock_utils.getCurrentDate(),
+    time: '',
+    date: '',
   })
 
   useEffect(() => {
-    const interval_id = setInterval(() => {
+    const tick = () => {
       setClock({
         time: clock_utils.getCurrentTime(),
         date: clock_utils.getCurrentDate(),
       })
-    }, 1000)
+    }
+    tick()
+    const interval_id = setInterval(tick, 1000)
     return () => {
       clearInterval(interval_id)
     }

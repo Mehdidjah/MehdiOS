@@ -1,5 +1,8 @@
+import { useSelector } from '@/app/store'
 import { clock_utils } from '@/app/utils'
+import { IconArrowRight } from '@tabler/icons-react'
 import Image from 'next/image'
+import { useTheme } from 'next-themes'
 import { FormEvent, useEffect, useRef, useState, useCallback } from 'react'
 import author from '@/public/assets/images/author.webp'
 import gsap from 'gsap'
@@ -12,6 +15,12 @@ export function LockScreen({ next }: { next: () => void }) {
   const [password, setPassword] = useState('')
   const bodyRef = useRef<HTMLDivElement>(null)
   const blankRef = useRef<HTMLDivElement>(null)
+  const wallpaper = useSelector((state) => state.settings.wallpaper)
+  const { resolvedTheme } = useTheme()
+  // Same URL as the desktop wallpaper, so the browser downloads it once.
+  const wallpaperSrc = wallpaper
+    ? (resolvedTheme === 'dark' ? wallpaper.dark : wallpaper.light).src
+    : undefined
 
   useEffect(() => {
     setClock({
@@ -57,7 +66,10 @@ export function LockScreen({ next }: { next: () => void }) {
     <>
       <div
         ref={bodyRef}
-        className="bg-lock fixed inset-0 z-9999 flex flex-col items-center justify-between gap-5 bg-black bg-cover bg-center bg-no-repeat py-20"
+        className="fixed inset-0 z-9999 flex flex-col items-center justify-between gap-5 bg-black bg-cover bg-center bg-no-repeat py-20"
+        style={{
+          backgroundImage: wallpaperSrc ? `url(${wallpaperSrc})` : undefined,
+        }}
       >
         <div>
           <p className="text-center text-2xl font-medium text-[#ffffb5]">
@@ -105,9 +117,17 @@ export function LockScreen({ next }: { next: () => void }) {
               type="password"
               value={password}
             />
-            <input type="submit" hidden />
+            <button
+              aria-label="Unlock"
+              className="absolute top-1/2 right-1 z-10 flex size-6 -translate-y-1/2 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/35 focus-visible:outline-2 focus-visible:outline-white"
+              type="submit"
+            >
+              <IconArrowRight aria-hidden className="size-3.5" stroke={2.2} />
+            </button>
           </form>
-          <p className="text-xs text-white/45">Touch ID or Enter Password</p>
+          <p className="text-xs text-white/60">
+            No password needed. Press Enter to unlock.
+          </p>
         </div>
       </div>
       <div

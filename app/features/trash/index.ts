@@ -20,8 +20,9 @@ const trashSlice = createSlice({
       state,
       actions: PayloadAction<{ id: string; name: string }>
     ) => {
+      // Duplicated folders share an id, so match on id and name together.
       state.items = state.items.filter(
-        (f) => f.name !== actions.payload.name && f.id !== actions.payload.id
+        (f) => !(f.name === actions.payload.name && f.id === actions.payload.id)
       )
     },
     cleanTrash: (state) => {

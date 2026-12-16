@@ -1,5 +1,5 @@
-import goku from '@/app/components/projects/assets/houseteam.png'
-import Mehdi from '@/app/components/projects/assets/people.png'
+import goku from '@/app/components/projects/assets/houseteam.webp'
+import Mehdi from '@/app/components/projects/assets/people.webp'
 import atlas from '@/app/components/projects/assets/atlas.webp'
 import azVoyage from '@/app/components/projects/assets/az-voyage.webp'
 import concat from '@/app/components/projects/assets/concat.webp'

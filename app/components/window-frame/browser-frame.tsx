@@ -190,6 +190,7 @@ export function BrowserFrame({
   const minimizeTL = useRef<gsap.core.Timeline>(gsap.timeline())
   const fullscreenTL = useRef<gsap.core.Timeline>(gsap.timeline())
   const dragRef = useRef<globalThis.Draggable[] | null>(null)
+  const pageFrame = useRef<HTMLIFrameElement>(null)
   const dispatch = useDispatch()
   const { activeApp, zIndex, wallpaper } = useSelector(
     (state) => state.settings
@@ -699,8 +700,11 @@ export function BrowserFrame({
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      // Proxied pages run in an opaque sandbox origin ("null"), so trust the
+      // message only when it comes from this window's own page frame.
       if (
-        event.origin !== window.location.origin ||
+        !pageFrame.current ||
+        event.source !== pageFrame.current.contentWindow ||
         !activeTab ||
         activeSearchQuery
       ) {
@@ -1020,11 +1024,12 @@ export function BrowserFrame({
           ) : activeFrameUrl ? (
             <iframe
               key={`${activeTab?.id ?? 'tab'}:${activeFrameUrl}:${iframeRefreshKey}`}
+              ref={pageFrame}
               className="block h-full w-full border-0 bg-white"
               src={buildProxyUrl(activeFrameUrl)}
               title={activeTab?.title || 'Safari'}
               allowFullScreen
-              sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-top-navigation allow-popups-to-escape-sandbox allow-modals"
+              sandbox="allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-modals"
               referrerPolicy="no-referrer"
             />
           ) : (

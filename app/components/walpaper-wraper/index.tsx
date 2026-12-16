@@ -13,6 +13,8 @@ export function WalpaperProvider() {
       {wallpaper && (
         <Image
           fill
+          priority
+          sizes="100vw"
           src={resolvedTheme === 'dark' ? wallpaper.dark : wallpaper.light}
           className="object-cover object-center"
           alt=""

@@ -19,7 +19,7 @@ A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Ta
 ### Built-in apps
 - Safari-style browser with tabs and search
 - Calculator
-- Terminal with command execution API
+- Terminal with a JavaScript console that runs in a sandboxed Web Worker
 - Projects showcase
 - Skills overview
 - iNotes with local persistence
@@ -48,7 +48,9 @@ A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Ta
 - Migrated to Tailwind CSS 4 and the new PostCSS plugin
 - Uses the ESLint CLI instead of deprecated `next lint`
 - Replaced the previous PDF.js viewer dependency chain with native browser PDF rendering
-- Current dependency audit is clean: `npm audit` reports `0` vulnerabilities
+- Terminal code runs in the visitor's browser, never on the server
+- Safari's proxy serves pages in a sandboxed origin and refuses private or internal network addresses
+- `npm audit` only reports the PostCSS copy bundled inside Next.js 15, which is fixed in Next.js 16
 
 ## Getting started
 

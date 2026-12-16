@@ -7,6 +7,7 @@ export interface TerminalHistory {
   command: string
   error: string | null
   console?: string
+  result?: string
   mode: 'directory' | 'node'
 }
 
@@ -24,12 +25,14 @@ const createHistoryEntry = (
   command: string,
   mode: 'directory' | 'node',
   error: string | null = null,
-  console?: string
+  console?: string,
+  result?: string
 ): TerminalHistory => ({
   id: crypto.randomUUID(),
   command,
   error,
   console,
+  result,
   mode,
 })
 
@@ -114,14 +117,20 @@ const windowSlice = createSlice({
     },
     runNode: (
       state,
-      action: PayloadAction<{ console: string; error: string; command: string }>
+      action: PayloadAction<{
+        console: string
+        error: string
+        result: string
+        command: string
+      }>
     ) => {
       state.history.push(
         createHistoryEntry(
           action.payload.command,
           'node',
           action.payload.error || null,
-          action.payload.console
+          action.payload.console,
+          action.payload.result
         )
       )
     },
