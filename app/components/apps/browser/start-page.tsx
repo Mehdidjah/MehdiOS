@@ -5,6 +5,7 @@ import { useWallpaper } from '@/app/hooks/use-wallpaper'
 import { useDispatch } from '@/app/store'
 import { getHostname } from '@/app/utils/urls'
 import { IconShieldCheck } from '@tabler/icons-react'
+import { Glass } from 'glisse'
 import Image, { type StaticImageData } from 'next/image'
 import type { ReactNode } from 'react'
 
@@ -83,7 +84,10 @@ export function StartPage() {
         </StartPageSection>
 
         <StartPageSection title="Privacy Report">
-          <div className="flex items-center gap-3 rounded-[13px] border border-white/[0.14] bg-[rgba(40,40,46,0.62)] px-4 py-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.2)] backdrop-blur-[20px]">
+          <Glass
+            className="flex items-center gap-3 rounded-[18px] px-4 py-3.5"
+            variant="regular"
+          >
             <IconShieldCheck
               className="size-5 shrink-0 text-white/55"
               stroke={1.7}
@@ -93,25 +97,31 @@ export function StartPage() {
               through its browser proxy, and this start page does not claim
               tracker blocking or IP masking.
             </p>
-          </div>
+          </Glass>
         </StartPageSection>
 
         <StartPageSection title="Continue exploring">
           <div className="grid gap-2 sm:grid-cols-2">
             {projectShortcuts.map(({ title, url }) => (
-              <button
-                className="rounded-[10px] border border-white/[0.12] bg-[rgba(40,40,46,0.6)] px-3 py-2.5 text-left shadow-[0_1px_4px_rgba(0,0,0,0.18)] backdrop-blur-[16px] transition hover:-translate-y-0.5 hover:bg-[rgba(55,55,62,0.78)]"
+              <Glass
+                className="rounded-[18px]"
+                interactive
                 key={url}
-                onClick={() => dispatch(navigate({ title, url }))}
-                type="button"
+                variant="regular"
               >
-                <p className="truncate text-[12px] font-medium text-white/85">
-                  {title}
-                </p>
-                <p className="mt-0.5 truncate text-[11px] text-white/50">
-                  {getHostname(url)}
-                </p>
-              </button>
+                <button
+                  className="w-full rounded-[18px] px-3.5 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-(--lg-ring)"
+                  onClick={() => dispatch(navigate({ title, url }))}
+                  type="button"
+                >
+                  <p className="truncate text-[12px] font-medium text-white/85">
+                    {title}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-white/60">
+                    {getHostname(url)}
+                  </p>
+                </button>
+              </Glass>
             ))}
           </div>
         </StartPageSection>

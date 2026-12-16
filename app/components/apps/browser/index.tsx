@@ -32,11 +32,20 @@ import {
   IconShare,
   IconX,
 } from '@tabler/icons-react'
+import { Button, Input } from 'glisse'
 import Image from 'next/image'
-import { type FormEvent, type ReactNode, useState } from 'react'
+import {
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+  useState,
+} from 'react'
 import { PageFrame } from './page-frame'
 import { SearchResults } from './search-results'
 import { StartPage } from './start-page'
+
+/** Fits the button inside the round end of the address field. */
+const refreshButtonSize = { '--lg-control-size': '24px' } as CSSProperties
 
 /** Safari: tabs, an address field, web search and pages behind the proxy. */
 export function Browser() {
@@ -84,83 +93,73 @@ export function Browser() {
       className={`relative grid h-full bg-[rgba(25,25,28,0.88)] ${
         isTabBarVisible ? 'grid-rows-[44px_32px_1fr]' : 'grid-rows-[44px_1fr]'
       }`}
+      data-theme="dark"
     >
-      <WindowDragArea className="grid grid-cols-[100px_minmax(0,1fr)_100px] items-center border-b border-white/[0.1] bg-[rgba(30,30,35,0.86)] px-3 backdrop-blur-[40px]">
+      <WindowDragArea className="grid grid-cols-[100px_minmax(0,1fr)_100px] items-center border-b border-white/[0.1] bg-[rgba(30,30,35,0.86)] px-3">
         <div className="flex w-[100px] items-center gap-2">
           <WindowControls />
           <ToolbarButton
             label={isTabBarVisible ? 'Hide tab bar' : 'Show tab bar'}
             onClick={() => setIsTabBarVisible(!isTabBarVisible)}
           >
-            <IconLayoutSidebarLeftExpand className="size-4" stroke={1.8} />
+            <IconLayoutSidebarLeftExpand stroke={1.8} />
           </ToolbarButton>
         </div>
 
         <div className="flex min-w-0 items-center justify-center gap-2">
-          <div className="hidden shrink-0 items-center sm:flex">
+          <div className="hidden shrink-0 items-center gap-1 sm:flex">
             <ToolbarButton
               disabled={activeTab.historyIndex <= 0}
               label="Back"
               onClick={() => dispatch(moveInHistory(-1))}
             >
-              <IconArrowLeft className="size-3.5" stroke={2} />
+              <IconArrowLeft stroke={2} />
             </ToolbarButton>
             <ToolbarButton
               disabled={activeTab.historyIndex >= activeTab.history.length - 1}
               label="Forward"
               onClick={() => dispatch(moveInHistory(1))}
             >
-              <IconArrowRight className="size-3.5" stroke={2} />
+              <IconArrowRight stroke={2} />
             </ToolbarButton>
           </div>
           <form
-            className="flex h-[30px] w-full max-w-[500px] min-w-0 items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.12] px-2.5 transition focus-within:border-[#0a84ff]/60 focus-within:bg-white/[0.17] focus-within:ring-2 focus-within:ring-[#0a84ff]/20"
+            className="w-full max-w-[500px] min-w-0"
             onSubmit={submitAddress}
           >
-            {isPage ? (
-              <IconLock
-                className="size-3.5 shrink-0 text-white/45"
-                stroke={2}
-              />
-            ) : (
-              <IconSearch
-                className="size-3.5 shrink-0 text-white/40"
-                stroke={2}
-              />
-            )}
-            <input
+            <Input
               aria-label="Safari address and search"
-              className="w-full min-w-0 bg-transparent text-center text-[12.5px] text-white/90 outline-hidden placeholder:text-white/35 focus:text-left"
-              onChange={(event) =>
-                setDraft({ key: draftKey, address: event.target.value })
+              className="max-w-none! [&_input]:text-center [&_input]:focus:text-left"
+              icon={
+                isPage ? <IconLock stroke={2} /> : <IconSearch stroke={2} />
+              }
+              onValueChange={(value) =>
+                setDraft({ key: draftKey, address: value })
               }
               placeholder="Search or enter website name"
+              size="md"
+              trailing={
+                <Button
+                  aria-label="Refresh page"
+                  className="-mr-2.5"
+                  disabled={!url}
+                  icon={<IconReload stroke={1.8} />}
+                  onClick={() => dispatch(reloadTab())}
+                  style={refreshButtonSize}
+                />
+              }
               type="text"
               value={address}
             />
-            <button
-              aria-label="Refresh page"
-              className={`flex size-5 shrink-0 items-center justify-center rounded text-white/45 transition hover:bg-white/[0.1] hover:text-white/85 ${
-                url ? '' : 'pointer-events-none opacity-40'
-              }`}
-              onClick={() => dispatch(reloadTab())}
-              type="button"
-            >
-              <IconReload className="size-3.5" stroke={1.8} />
-            </button>
           </form>
         </div>
 
-        <div className="flex w-[100px] items-center justify-end gap-0.5">
+        <div className="flex w-[100px] items-center justify-end gap-1">
           <ToolbarButton
             label={isCopied ? 'Link copied' : 'Share page'}
             onClick={share}
           >
-            {isCopied ? (
-              <IconCheck className="size-4" stroke={2} />
-            ) : (
-              <IconShare className="size-4" stroke={1.8} />
-            )}
+            {isCopied ? <IconCheck stroke={2} /> : <IconShare stroke={1.8} />}
           </ToolbarButton>
           <ToolbarButton
             label={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
@@ -169,7 +168,7 @@ export function Browser() {
             }}
           >
             <IconBookmark
-              className={`size-4 ${isBookmarked ? 'fill-current' : ''}`}
+              className={isBookmarked ? 'fill-current' : undefined}
               stroke={1.8}
             />
           </ToolbarButton>
@@ -177,7 +176,7 @@ export function Browser() {
             label="Open start page"
             onClick={() => dispatch(showStartPage())}
           >
-            <IconHome className="size-4" stroke={1.8} />
+            <IconHome stroke={1.8} />
           </ToolbarButton>
         </div>
       </WindowDragArea>
@@ -185,7 +184,7 @@ export function Browser() {
       {isTabBarVisible && (
         <div
           aria-label="Safari tabs"
-          className="flex h-8 [scrollbar-width:none] items-center gap-1 overflow-x-auto border-b border-white/[0.08] bg-[rgba(30,30,35,0.86)] px-2 backdrop-blur-[40px] [&::-webkit-scrollbar]:hidden"
+          className="flex h-8 [scrollbar-width:none] items-center gap-1 overflow-x-auto border-b border-white/[0.08] bg-[rgba(30,30,35,0.86)] px-2 [&::-webkit-scrollbar]:hidden"
           role="tablist"
         >
           {tabs.map(({ id, title }) => {
@@ -233,7 +232,7 @@ export function Browser() {
             )
           })}
           <ToolbarButton label="New tab" onClick={() => dispatch(addNewTab())}>
-            <IconPlus className="size-3.5" stroke={2} />
+            <IconPlus stroke={2} />
           </ToolbarButton>
         </div>
       )}
@@ -263,18 +262,12 @@ function ToolbarButton({
   onClick: () => void
 }) {
   return (
-    <button
+    <Button
       aria-label={label}
-      className={`flex size-8 items-center justify-center rounded-full transition ${
-        disabled
-          ? 'text-white/20'
-          : 'text-white/55 hover:bg-white/[0.08] hover:text-white/80'
-      }`}
       disabled={disabled}
+      icon={children}
       onClick={onClick}
-      type="button"
-    >
-      {children}
-    </button>
+      size="sm"
+    />
   )
 }
