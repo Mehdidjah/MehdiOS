@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* For parts that the desktop and the phone share. */
+@custom-variant phone (&:where([data-phone] *));
 
 @theme {
   --cursor-custom-pointer: url('/assets/cursor/Link.png') 0 0, pointer;
@@ -215,6 +217,64 @@ a {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #555;
+}
+
+/*
+  The phone. Its colors are those of iOS, with the gray text a little stronger,
+  so it can be read on every background.
+*/
+[data-phone] {
+  --ios-top: calc(44px + env(safe-area-inset-top));
+  --ios-bottom: calc(26px + env(safe-area-inset-bottom));
+  --ios-bar: 52px;
+
+  --lg-control-size: 44px;
+  --lg-control-font: 17px;
+
+  --ios-background: #f2f2f7;
+  --ios-cell: #fff;
+  --ios-label: #000;
+  --ios-secondary: #66666b;
+  --ios-tertiary: #b0b0b5;
+  --ios-separator: rgb(60 60 67 / 0.18);
+  --ios-pressed: #e0e0e5;
+  --ios-tint: #0066d6;
+}
+
+.dark [data-phone],
+[data-phone] .dark {
+  --ios-background: #000;
+  --ios-cell: #1c1c1e;
+  --ios-label: #fff;
+  --ios-secondary: #a0a0a7;
+  --ios-tertiary: #5d5d62;
+  --ios-separator: rgb(120 120 128 / 0.36);
+  --ios-pressed: #343437;
+  --ios-tint: #4da3ff;
+}
+
+/* The keyboard covers the bottom edge, and the home indicator with it. */
+[data-phone][data-keyboard] {
+  --ios-bottom: 8px;
+}
+
+/* Menus sized for a mouse are too small for a thumb. */
+[data-phone] .lg-menu-card {
+  width: 250px;
+  font-size: 17px;
+}
+
+[data-phone] .lg-menu-item {
+  min-height: 44px;
+}
+
+html:has([data-phone]) {
+  overscroll-behavior: none;
+}
+
+/* Text that can't be selected can't be typed either in Safari. */
+[data-phone] :is(input, textarea) {
+  user-select: text;
 }
 
 /* Tailwind only sets scrollbar-width, which Safari before 18.2 ignores. */
