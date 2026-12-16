@@ -1,6 +1,6 @@
 # MehdiOS
 
-A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Tailwind CSS. It recreates a desktop-style experience with draggable windows, a magnifying dock, a lock screen, system menus, and portfolio apps for projects, notes, messages, and more.
+A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Tailwind CSS. It recreates a desktop-style experience with draggable windows, a magnifying dock, a lock screen, system menus, and portfolio apps for projects, notes, messages, and more. On a phone it turns into an iPhone, with a home screen and full-screen apps.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)
@@ -16,6 +16,17 @@ A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Ta
 - macOS-style dock with magnification and liquid-glass styling
 - Top bar with menus, weather, clock, and control center
 - Theme-aware wallpaper support and settings
+
+### iPhone shell
+
+Phones get an iOS version of their own instead of the desktop.
+
+- Lock screen that opens with a swipe, with a notification that leads to Messages
+- Home screen with widgets, app icons and a dock
+- Apps that open from their icon and fill the screen, with pages, sheets and Back buttons inside
+- Swipe up to go home, or swipe up and hold for the app switcher
+- Control Center, by pulling down or tapping the top right corner
+- The browser's Back button steps back through pages and apps
 
 ### Built-in apps
 
@@ -37,7 +48,7 @@ A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Ta
 - Styling: [Tailwind CSS 4](https://tailwindcss.com/)
 - State: [Redux Toolkit](https://redux-toolkit.js.org/) and [React Redux](https://react-redux.js.org/)
 - Liquid Glass panels and controls: [Glisse](https://github.com/0kzh/glisse)
-- Animation: [GSAP](https://gsap.com/) for the windows and CSS for the menus
+- Animation: [GSAP](https://gsap.com/) for the windows, CSS for the menus and the Web Animations API on the phone
 - Theme management: [next-themes](https://github.com/pacocoursey/next-themes)
 - Icons: [Tabler Icons](https://tabler.io/icons) and [React Icons](https://react-icons.github.io/react-icons/)
 - Weather data: [Open-Meteo](https://open-meteo.com/)
@@ -103,6 +114,7 @@ MehdiOS/
 │   │   ├── apps/              # One folder per app, and the registry
 │   │   ├── desktop/           # Boot and lock screens, icons, menus
 │   │   ├── dock/
+│   │   ├── phone/             # The iPhone: home screen, app switcher, Control Center
 │   │   ├── top-bar/           # Menu bar and Control Center
 │   │   ├── ui/                # Shared interface parts
 │   │   └── window/            # Window frame, controls and motion
@@ -114,7 +126,7 @@ MehdiOS/
 │   ├── utils/                 # Utility helpers
 │   ├── globals.css            # Tailwind theme + app styles
 │   ├── layout.tsx             # Root layout
-│   └── page.tsx               # Boot screen, lock screen, then the desktop
+│   └── page.tsx               # Boot screen, then the desktop or the iPhone
 ├── public/
 │   └── assets/                # Wallpapers, icons, images, music, PDF
 ├── eslint.config.mjs
@@ -133,6 +145,8 @@ Update your name, photo, email and links in `app/data/author.ts`.
 ### Apps
 
 Add the app's folder under `app/components/apps/`, then register its icon, window and content in `app/components/apps/registry.tsx`. Its desktop icon or dock entry comes from `app/features/windows/folders.ts`.
+
+For the iPhone, add a `phone.tsx` to the same folder and register it in `app/components/phone/apps.tsx`. Its icon goes into `app/components/phone/home-screen.tsx`. `app/components/phone/ui/` has the screens, lists and page navigation that the other apps use.
 
 ### Wallpapers
 
