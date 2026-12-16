@@ -1,10 +1,5 @@
 import { Draggable, gsap } from '@/app/utils/gsap'
-import {
-  isCompact,
-  TOP_BAR_HEIGHT,
-  type Viewport,
-  type WindowSpec,
-} from './window-specs'
+import { TOP_BAR_HEIGHT, type Viewport, type WindowSpec } from './window-specs'
 
 export type TileArea = 'left' | 'right' | 'top' | 'bottom'
 export type ResizeEdge = 't' | 'b' | 'l' | 'r' | 'tl' | 'tr' | 'bl' | 'br'
@@ -38,9 +33,7 @@ export function createWindowMotion(spec: WindowSpec) {
   }
 
   const getFreeHeight = (viewport: Viewport) =>
-    viewport.height -
-    TOP_BAR_HEIGHT -
-    (isCompact(viewport) ? 0 : (spec.fullscreen?.dockInset ?? 0))
+    viewport.height - TOP_BAR_HEIGHT - (spec.fullscreen?.dockInset ?? 0)
 
   return {
     /** Places the window and plays its opening animation. */
@@ -140,11 +133,10 @@ export function createWindowMotion(spec: WindowSpec) {
 
     /** Snaps the window to a half of the screen. Returns false when it cannot. */
     tile(area: TileArea) {
-      const viewport = getViewport()
-      if (!frame || !spec.fullscreen || isCompact(viewport)) return false
+      if (!frame || !spec.fullscreen) return false
 
       const isSide = area === 'left' || area === 'right'
-      const freeHeight = getFreeHeight(viewport)
+      const freeHeight = getFreeHeight(getViewport())
 
       opening?.progress(1)
       filling?.kill()
@@ -170,12 +162,9 @@ export function createWindowMotion(spec: WindowSpec) {
       settlePosition()
       const element = frame
       const start = element.getBoundingClientRect()
-      const limits = isCompact(getViewport())
-        ? spec.minSize.compact
-        : spec.minSize.regular
       // A window that already is smaller than the limit may keep its size.
-      const minWidth = Math.min(limits.width, start.width)
-      const minHeight = Math.min(limits.height, start.height)
+      const minWidth = Math.min(spec.minSize.width, start.width)
+      const minHeight = Math.min(spec.minSize.height, start.height)
 
       return (deltaX: number, deltaY: number) => {
         const next: gsap.TweenVars = {}
