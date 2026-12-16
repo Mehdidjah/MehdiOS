@@ -70,15 +70,20 @@ function Round({ onRestart }: { onRestart: () => void }) {
   }
 
   return (
-    <div className="max-h-full overflow-x-hidden overflow-y-auto p-2 sm:p-4">
+    <div className="phone:px-4 max-h-full overflow-x-hidden overflow-y-auto p-2 sm:p-4">
       <div className="flex flex-col items-center gap-4 sm:gap-8">
-        <div className="flex w-full flex-col justify-between gap-4 px-2 sm:flex-row">
-          <div className="flex flex-wrap items-center gap-2 text-sm font-medium sm:gap-4 sm:text-lg">
+        <div className="phone:flex-row phone:items-center phone:px-0 flex w-full flex-col justify-between gap-4 px-2 sm:flex-row">
+          <div className="phone:text-[17px] flex flex-wrap items-center gap-2 text-sm font-medium sm:gap-4 sm:text-lg">
             <h2>WPM: {score.correct}</h2>
             <h2>Missed: {score.missed}</h2>
           </div>
           <div className="flex items-center gap-2 font-medium sm:gap-4">
-            <Button onClick={onRestart} size="md" variant="filled">
+            <Button
+              className="phone:min-h-11!"
+              onClick={onRestart}
+              size="md"
+              variant="filled"
+            >
               Restart
             </Button>
             <h4 className="flex items-center gap-1 rounded-sm bg-white px-2 py-1 text-sm font-medium sm:px-3 sm:py-1.5 sm:text-base dark:bg-black">
@@ -87,7 +92,7 @@ function Round({ onRestart }: { onRestart: () => void }) {
             </h4>
           </div>
         </div>
-        <div className="w-full max-w-4xl px-2 text-base font-medium wrap-break-word sm:text-2xl lg:text-3xl">
+        <div className="phone:px-0 phone:text-[24px] phone:leading-8 w-full max-w-4xl px-2 text-base font-medium wrap-break-word sm:text-2xl lg:text-3xl">
           {Array.from(text, (character, index) => (
             <span
               className={getCharacterClass(character, typed[index])}
@@ -99,9 +104,13 @@ function Round({ onRestart }: { onRestart: () => void }) {
         </div>
         <input
           aria-label="Type the text above"
-          className="bg-light-foreground dark:bg-dark-foreground mx-2 w-full max-w-4xl rounded-md px-3 py-3 text-base font-medium focus:outline-hidden sm:mx-0 sm:px-4 sm:py-4 sm:text-2xl lg:text-3xl"
+          autoCapitalize="none"
+          autoComplete="off"
+          autoCorrect="off"
+          className="bg-light-foreground dark:bg-dark-foreground phone:mx-0 phone:rounded-[20px] phone:bg-(--ios-cell) phone:px-4 phone:text-[20px] mx-2 w-full max-w-4xl rounded-md px-3 py-3 text-base font-medium focus:outline-hidden sm:mx-0 sm:px-4 sm:py-4 sm:text-2xl lg:text-3xl"
           disabled={isOver}
           onChange={handleChange}
+          spellCheck={false}
           value={typed}
         />
       </div>

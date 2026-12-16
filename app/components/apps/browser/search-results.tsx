@@ -50,7 +50,7 @@ export function SearchResults({ query }: { query: string }) {
   return (
     <div className="h-full overflow-auto bg-[#1a1a1e] px-4 py-5 text-white sm:px-7">
       <div className="mx-auto w-full max-w-3xl">
-        <p className="text-[11px] font-medium tracking-[0.12em] text-white/45 uppercase">
+        <p className="phone:text-[13px] phone:text-white/65 text-[11px] font-medium tracking-[0.12em] text-white/45 uppercase">
           Search results
         </p>
         <h2 className="mt-1 truncate text-xl font-semibold tracking-[-0.03em]">
@@ -58,7 +58,7 @@ export function SearchResults({ query }: { query: string }) {
         </h2>
         <div className="mt-5 space-y-2.5">
           {status ? (
-            <div className="rounded-xl border border-white/[0.1] bg-white/[0.07] p-4 text-center text-[13px] text-white/55">
+            <div className="phone:text-[15px] phone:text-white/70 rounded-xl border border-white/[0.1] bg-white/[0.07] p-4 text-center text-[13px] text-white/55">
               {status}
             </div>
           ) : (
@@ -69,16 +69,18 @@ export function SearchResults({ query }: { query: string }) {
                 onClick={() => dispatch(navigate({ url, title }))}
                 type="button"
               >
-                <p className="text-[11px] font-medium text-[#64b5ff]">
+                <p className="phone:text-[13px] text-[11px] font-medium text-[#64b5ff]">
                   {source}
                 </p>
-                <h3 className="mt-1 text-[15px] font-semibold text-white">
+                <h3 className="phone:text-[17px] mt-1 text-[15px] font-semibold text-white">
                   {title}
                 </h3>
-                <p className="mt-1.5 line-clamp-2 text-[12px] leading-5 text-white/55">
+                <p className="phone:text-[15px] phone:text-white/70 mt-1.5 line-clamp-2 text-[12px] leading-5 text-white/55">
                   {snippet || url}
                 </p>
-                <p className="mt-2 truncate text-[11px] text-white/35">{url}</p>
+                <p className="phone:text-[13px] phone:text-white/60 mt-2 truncate text-[11px] text-white/35">
+                  {url}
+                </p>
               </button>
             ))
           )}

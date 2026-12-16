@@ -14,8 +14,16 @@ import {
   useState,
 } from 'react'
 
+/** Phones would capitalize and correct commands while they are typed. */
+const plainTyping = {
+  autoCapitalize: 'none',
+  autoComplete: 'off',
+  autoCorrect: 'off',
+  spellCheck: false,
+}
+
 const commandLineClass =
-  'w-full resize-none overflow-hidden whitespace-pre border-none bg-transparent font-mono leading-normal outline-hidden'
+  'w-full resize-none overflow-hidden whitespace-pre phone:whitespace-pre-wrap phone:wrap-anywhere border-none bg-transparent font-mono leading-normal outline-hidden'
 
 function PromptLabel({ mode }: { mode: TerminalMode }) {
   return (
@@ -115,8 +123,19 @@ export function Terminal() {
     dispatch(runNode({ command: code, ...output }))
   }
 
+  /** Tapping anywhere is enough to type, unless it selected some text. */
+  const focusPrompt = () => {
+    if (window.getSelection()?.isCollapsed !== false) {
+      inputRef.current?.focus({ preventScroll: true })
+    }
+  }
+
   return (
-    <div className="max-h-full overflow-y-auto p-4" ref={scrollRef}>
+    <div
+      className="phone:h-full max-h-full overflow-y-auto p-4"
+      onClick={focusPrompt}
+      ref={scrollRef}
+    >
       {history.map((entry) => (
         <div key={entry.id}>
           <div
@@ -152,6 +171,7 @@ export function Terminal() {
         {mode === 'directory' ? (
           <form className="w-full" onSubmit={submitCommand}>
             <input
+              {...plainTyping}
               aria-label="Terminal command"
               className={commandLineClass}
               onChange={(event) => setPrompt(event.target.value)}
@@ -162,6 +182,7 @@ export function Terminal() {
           </form>
         ) : (
           <textarea
+            {...plainTyping}
             aria-label="JavaScript console"
             className={commandLineClass}
             onChange={(event) => setPrompt(event.target.value)}
