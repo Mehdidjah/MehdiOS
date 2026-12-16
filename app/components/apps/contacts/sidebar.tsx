@@ -2,8 +2,9 @@ import { WindowControls } from '@/app/components/window/window-controls'
 import { WindowDragArea } from '@/app/components/window/window-drag-area'
 import { IconLayoutSidebarLeftCollapse } from '@tabler/icons-react'
 import { Button } from 'glisse'
-import { type Contact, getLetter } from './contact'
+import type { Contact } from './contact'
 import { ContactAvatar } from './contact-avatar'
+import { groupByLetter } from './use-contacts'
 
 function ContactButton({
   contact,
@@ -44,8 +45,6 @@ export function Sidebar({
   onSelect: (contact: Contact) => void
   selectedContact: Contact
 }) {
-  const letters = [...new Set(contacts.map(getLetter))].sort()
-
   return (
     <aside className="flex w-1/2 shrink-0 flex-col border-r border-black/[0.08] bg-[#f6f6f6] dark:border-white/10 dark:bg-[#1e1e1e]">
       <WindowDragArea className="flex h-12 shrink-0 items-center justify-between px-4">
@@ -60,22 +59,20 @@ export function Sidebar({
       </WindowDragArea>
 
       <div className="flex-1 scrollbar-none overflow-y-auto px-2 pb-4">
-        {letters.map((letter) => (
+        {groupByLetter(contacts).map(({ contacts: group, letter }) => (
           <section className="mb-4" key={letter}>
             <h2 className="px-3 py-1 text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
               {letter}
             </h2>
             <div className="mt-0.5 space-y-0.5">
-              {contacts
-                .filter((contact) => getLetter(contact) === letter)
-                .map((contact) => (
-                  <ContactButton
-                    contact={contact}
-                    isSelected={contact === selectedContact}
-                    key={contact.id}
-                    onClick={() => onSelect(contact)}
-                  />
-                ))}
+              {group.map((contact) => (
+                <ContactButton
+                  contact={contact}
+                  isSelected={contact === selectedContact}
+                  key={contact.id}
+                  onClick={() => onSelect(contact)}
+                />
+              ))}
             </div>
           </section>
         ))}

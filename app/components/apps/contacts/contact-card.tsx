@@ -2,23 +2,17 @@ import authorPoster from '@/public/assets/images/author2.webp'
 import goku from '@/public/assets/images/goku.webp'
 import {
   IconBrandGithub,
-  IconBrandLeetcode,
   IconBrandLinkedin,
   IconChevronRight,
   IconMail,
   IconMessageCircleFilled,
-  type TablerIcon,
 } from '@tabler/icons-react'
 import { Button, Glass } from 'glisse'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { type Contact, getFullName, getGreetingLink } from './contact'
 import { ContactAvatar } from './contact-avatar'
-
-const newTabProps = { rel: 'noopener noreferrer', target: '_blank' }
-
-const getLinkProps = (href: string) =>
-  href.startsWith('mailto:') ? { href } : { href, ...newTabProps }
+import { getContactLinks, getLinkProps } from './contact-links'
 
 const panelClass = 'w-full rounded-2xl'
 
@@ -77,54 +71,6 @@ function DetailRow({
       {action}
     </div>
   )
-}
-
-interface ContactLink {
-  label: string
-  text: string
-  href: string
-  icon: TablerIcon
-  title: string
-  description: string
-}
-
-const getContactLinks = (contact: Contact): ContactLink[] => {
-  const name = getFullName(contact)
-
-  return [
-    {
-      label: 'home',
-      text: contact.email,
-      href: getGreetingLink(contact),
-      icon: IconMail,
-      title: 'Mail',
-      description: `Email ${name}`,
-    },
-    {
-      label: 'work',
-      text: 'LinkedIn',
-      href: contact.linkedin,
-      icon: IconBrandLinkedin,
-      title: 'LinkedIn',
-      description: `Open ${name} on LinkedIn`,
-    },
-    {
-      label: 'work',
-      text: 'GitHub',
-      href: contact.github,
-      icon: IconBrandGithub,
-      title: 'GitHub',
-      description: `Open ${name} on GitHub`,
-    },
-    {
-      label: 'profile',
-      text: 'LeetCode',
-      href: contact.leetcode,
-      icon: IconBrandLeetcode,
-      title: 'LeetCode',
-      description: 'Open LeetCode profile',
-    },
-  ].filter(({ href }) => href)
 }
 
 export function ContactCard({ contact }: { contact: Contact }) {

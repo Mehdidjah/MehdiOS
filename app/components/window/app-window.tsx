@@ -86,7 +86,15 @@ export function AppWindow({ id }: { id: string }) {
     >
       {spec.minSize && !isFullscreen && <ResizeHandles motion={motion} />}
       <WindowContext value={chrome}>
-        <AppErrorBoundary>
+        <AppErrorBoundary
+          fallback={
+            <TitledWindow>
+              <p className="p-4 text-center">
+                This app could not be opened. Reload the page to try again.
+              </p>
+            </TitledWindow>
+          }
+        >
           <Suspense fallback={null}>
             {spec.hasTitleBar ? (
               <TitledWindow>{content}</TitledWindow>

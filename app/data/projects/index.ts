@@ -12,7 +12,7 @@ import scaleer from './assets/scaleer.webp'
 import starride from './assets/starride.webp'
 import svelte3d from './assets/svelte-3d.webp'
 
-interface Project {
+export interface Project {
   id: number
   title: string
   description: string

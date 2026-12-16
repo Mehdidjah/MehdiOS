@@ -8,7 +8,14 @@ import { Button, Glass } from 'glisse'
 import Image from 'next/image'
 import { tileSubtitleClass, tileTitleClass } from './tiles'
 
-export function MusicTile({ className }: { className: string }) {
+export function MusicTile({
+  className,
+  onOpen,
+}: {
+  className: string
+  /** Opens Music from the button in the corner. */
+  onOpen?: () => void
+}) {
   const isPlaying = useSelector((state) => state.settings.isMusicPlaying)
 
   return (
@@ -24,8 +31,9 @@ export function MusicTile({ className }: { className: string }) {
       </div>
       <div className="flex items-center justify-between">
         <Button
-          aria-label="More music options"
+          aria-label={onOpen ? 'Open Music' : 'More music options'}
           icon={<IconDots stroke={1.8} />}
+          onClick={onOpen}
           size="sm"
         />
         <Button onClick={togglePlayback} size="sm">

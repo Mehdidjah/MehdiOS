@@ -2,7 +2,7 @@ import { closeWindow } from '@/app/features/windows'
 import { getHostname, getSearchQuery, isSameUrl } from '@/app/utils/urls'
 import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit'
 
-const MAX_TABS = 8
+export const MAX_TABS = 8
 
 export interface BrowserTab {
   id: string
@@ -74,6 +74,16 @@ const chromeSlice = createSlice({
     addNewTab: (state) => addTab(state),
     openUrlTab: (state, action: PayloadAction<Page>) =>
       addTab(state, action.payload),
+    /** Opens a page in a new tab, or in the one shown if that is still empty. */
+    openPage: (state, action: PayloadAction<Page>) => {
+      const tab = findFocusedTab(state)
+      const isReused =
+        tab && (tab.history.length === 0 || state.tabs.length >= MAX_TABS)
+
+      if (!isReused) return addTab(state, action.payload)
+      visit(tab, action.payload)
+      tab.loadId += 1
+    },
     removeTab: (state, action: PayloadAction<string>) => {
       state.tabs = state.tabs.filter((tab) => tab.id !== action.payload)
       if (state.focusedTab === action.payload) {
@@ -138,6 +148,7 @@ const chromeSlice = createSlice({
 export const {
   addNewTab,
   openUrlTab,
+  openPage,
   removeTab,
   focusTab,
   navigate,

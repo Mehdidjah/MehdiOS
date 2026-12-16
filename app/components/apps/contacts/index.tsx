@@ -2,36 +2,18 @@
 
 import { WindowControls } from '@/app/components/window/window-controls'
 import { WindowDragArea } from '@/app/components/window/window-drag-area'
-import { useStoredState } from '@/app/hooks/use-stored-state'
-import { nanoid } from '@reduxjs/toolkit'
 import { IconLayoutSidebarLeftExpand, IconPlus } from '@tabler/icons-react'
 import { Button, SearchField } from 'glisse'
 import { useState } from 'react'
-import {
-  authorContact,
-  type Contact,
-  type ContactDetails,
-  getFullName,
-} from './contact'
+import { authorContact, type ContactDetails, getFullName } from './contact'
 import { ContactCard } from './contact-card'
 import { ContactForm } from './contact-form'
 import { Sidebar } from './sidebar'
-
-/** Always lists the author as written in the code, not as saved. */
-const restoreContacts = (saved: unknown) => {
-  const contacts = Array.isArray(saved) ? (saved as Contact[]) : []
-  return [
-    authorContact,
-    ...contacts.filter(({ id }) => id !== authorContact.id),
-  ]
-}
+import { searchContacts, useContacts } from './use-contacts'
 
 /** The author's contact details, next to the ones the visitor adds. */
 export function Contacts() {
-  const [contacts, setContacts] = useStoredState(
-    'mehdios_contacts_v1',
-    restoreContacts
-  )
+  const { addContact, contacts, deleteContact, updateContact } = useContacts()
   const [selectedId, setSelectedId] = useState(authorContact.id)
   const [query, setQuery] = useState('')
   const [isSidebarVisible, setIsSidebarVisible] = useState(true)
@@ -39,36 +21,16 @@ export function Contacts() {
 
   const selectedContact =
     contacts.find(({ id }) => id === selectedId) ?? authorContact
-  const search = query.trim().toLowerCase()
-  const visibleContacts = contacts.filter((contact) =>
-    `${getFullName(contact)} ${contact.email} ${contact.notes}`
-      .toLowerCase()
-      .includes(search)
-  )
+  const visibleContacts = searchContacts(contacts, query)
   const editLabel = selectedContact.isPrimary
     ? 'Portfolio contact is read-only'
     : `Edit ${getFullName(selectedContact)}`
 
   const closeForm = () => setOpenForm(null)
 
-  const addContact = (details: ContactDetails) => {
-    const contact = { ...details, id: nanoid() }
-    setContacts([...contacts, contact])
-    setSelectedId(contact.id)
-    closeForm()
-  }
-
-  const updateContact = (details: ContactDetails) => {
-    setContacts(
-      contacts.map((contact) =>
-        contact === selectedContact ? { ...contact, ...details } : contact
-      )
-    )
-    closeForm()
-  }
-
-  const deleteContact = () => {
-    setContacts(contacts.filter((contact) => contact !== selectedContact))
+  const saveContact = (details: ContactDetails) => {
+    if (openForm === 'edit') updateContact(selectedContact.id, details)
+    else setSelectedId(addContact(details).id)
     closeForm()
   }
 
@@ -138,8 +100,11 @@ export function Contacts() {
         <ContactForm
           contact={openForm === 'edit' ? selectedContact : undefined}
           onClose={closeForm}
-          onDelete={deleteContact}
-          onSave={openForm === 'edit' ? updateContact : addContact}
+          onDelete={() => {
+            deleteContact(selectedContact.id)
+            closeForm()
+          }}
+          onSave={saveContact}
         />
       )}
     </div>

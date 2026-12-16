@@ -3,6 +3,7 @@ import { IconTrash, IconX } from '@tabler/icons-react'
 import { Button, Glass, Input, type InputProps } from 'glisse'
 import { type FormEvent, type Ref, useEffect, useRef } from 'react'
 import type { Contact, ContactDetails } from './contact'
+import { contactFields, readContactForm } from './contact-fields'
 
 const labelClass = 'px-3 text-[11px] font-semibold text-(--lg-muted)'
 
@@ -44,21 +45,8 @@ export function ContactForm({
   const saveContact = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    const data = new FormData(event.currentTarget)
-    const getValue = (name: keyof ContactDetails) => String(data.get(name))
-    const firstName = getValue('firstName').trim()
-    const lastName = getValue('lastName').trim()
-    if (!firstName || !lastName) return
-
-    onSave({
-      firstName,
-      lastName,
-      email: getValue('email'),
-      linkedin: getValue('linkedin'),
-      github: getValue('github'),
-      leetcode: getValue('leetcode'),
-      notes: getValue('notes'),
-    })
+    const details = readContactForm(event.currentTarget)
+    if (details) onSave(details)
   }
 
   return (
@@ -100,33 +88,13 @@ export function ContactForm({
                 required
               />
             </div>
-            <ContactField
-              defaultValue={contact?.email}
-              label="Email"
-              name="email"
-              placeholder="name@example.com"
-              type="email"
-            />
-            <ContactField
-              defaultValue={contact?.linkedin}
-              label="LinkedIn"
-              name="linkedin"
-              placeholder="https://linkedin.com/in/..."
-              type="url"
-            />
-            <ContactField
-              defaultValue={contact?.github}
-              label="GitHub"
-              name="github"
-              placeholder="https://github.com/..."
-              type="url"
-            />
-            <ContactField
-              defaultValue={contact?.leetcode}
-              label="LeetCode"
-              name="leetcode"
-              placeholder="https://leetcode.com/..."
-            />
+            {contactFields.map((field) => (
+              <ContactField
+                {...field}
+                defaultValue={contact?.[field.name]}
+                key={field.name}
+              />
+            ))}
             <label className="flex flex-col gap-1">
               <span className={labelClass}>Notes</span>
               <TextArea

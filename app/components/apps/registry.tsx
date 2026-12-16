@@ -6,7 +6,8 @@ import {
 } from '@/app/components/window/window-specs'
 import type { Folder } from '@/app/features/windows/folders'
 import { iconSrc } from '@/app/utils/icons'
-import { type ComponentType, lazy, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { createLazyApps } from './lazy-apps'
 
 interface App {
   icon: string
@@ -15,16 +16,7 @@ interface App {
   content?: ReactNode
 }
 
-const loaders: (() => Promise<unknown>)[] = []
-
-/** Splits an app into its own chunk, which `preloadApps` fetches ahead of use. */
-const lazyApp = (load: () => Promise<ComponentType>) => {
-  const loadModule = async () => ({ default: await load() })
-  const LazyApp = lazy(loadModule)
-
-  loaders.push(loadModule)
-  return <LazyApp />
-}
+const { lazyApp, preload } = createLazyApps()
 
 const finder: Omit<App, 'icon'> = {
   spec: windowSpecs.finder,
@@ -95,6 +87,4 @@ export const getAppName = ({ id, name }: Pick<Folder, 'id' | 'name'>) =>
   getApp(id).spec.appName ?? name
 
 /** Downloads every app in the background, so windows open without waiting. */
-export const preloadApps = () => {
-  for (const load of loaders) void load()
-}
+export const preloadApps = preload

@@ -3,7 +3,6 @@
 import { WindowControls } from '@/app/components/window/window-controls'
 import { WindowDragArea } from '@/app/components/window/window-drag-area'
 import { useCopy } from '@/app/hooks/use-copy'
-import { useStoredState } from '@/app/hooks/use-stored-state'
 import {
   IconChecklist,
   IconLayoutSidebarLeftExpand,
@@ -20,10 +19,10 @@ import { Button, Glass } from 'glisse'
 import { type CSSProperties, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { allNotes } from './folders'
-import { createNote, getPreview, getTitle, restoreNotes } from './note'
 import { NoteEditor, type NoteEditorHandle } from './note-editor'
 import { NoteList } from './note-list'
 import { Sidebar } from './sidebar'
+import { findNotes, useNotes } from './use-notes'
 
 /** The color of filled buttons. */
 const amberAccent = { '--lg-fill': 'var(--color-amber-500)' } as CSSProperties
@@ -39,7 +38,7 @@ const formatTools = [
 
 /** Plain text notes, kept in the visitor's browser. */
 export function Notes() {
-  const [notes, setNotes] = useStoredState('iNotes', restoreNotes)
+  const { addNote, deleteNote, notes, updateNote } = useNotes()
   const [selectedId, setSelectedId] = useState('')
   const [folder, setFolder] = useState(allNotes)
   const [searchTerm, setSearchTerm] = useState('')
@@ -47,43 +46,19 @@ export function Notes() {
   const editorRef = useRef<NoteEditorHandle>(null)
   const { copy, isCopied } = useCopy()
 
-  const search = searchTerm.trim().toLowerCase()
-  const visibleNotes = notes
-    .filter(
-      (note) =>
-        folder.matches(note) &&
-        `${getTitle(note)} ${getPreview(note)}`.toLowerCase().includes(search)
-    )
-    .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
+  const visibleNotes = findNotes(notes, folder, searchTerm)
   const activeNote =
     visibleNotes.find(({ id }) => id === selectedId) ?? visibleNotes[0]
 
-  const addNote = () => {
-    const note = createNote()
-
+  const startNote = () => {
     // Renders at once, so there is an editor to put the cursor in.
     flushSync(() => {
-      setNotes([note, ...notes])
-      setSelectedId(note.id)
+      setSelectedId(addNote().id)
       setFolder(allNotes)
       setSearchTerm('')
     })
     editorRef.current?.focus()
   }
-
-  const updateNote = (id: string, content: string) => {
-    const updatedAt = new Date().toISOString()
-
-    setSelectedId(id)
-    setNotes(
-      notes.map((note) =>
-        note.id === id ? { ...note, content, updatedAt } : note
-      )
-    )
-  }
-
-  const deleteNote = (id: string) =>
-    setNotes(notes.filter((note) => note.id !== id))
 
   return (
     <div
@@ -102,7 +77,7 @@ export function Notes() {
       <NoteList
         activeNote={activeNote}
         notes={visibleNotes}
-        onCreate={addNote}
+        onCreate={startNote}
         onSearch={setSearchTerm}
         onSelect={({ id }) => setSelectedId(id)}
         searchTerm={searchTerm}
@@ -129,7 +104,7 @@ export function Notes() {
             <Button
               aria-label="New Note"
               icon={<IconPlus stroke={1.8} />}
-              onClick={addNote}
+              onClick={startNote}
               size="md"
             />
           </div>
@@ -188,7 +163,10 @@ export function Notes() {
           <NoteEditor
             key={activeNote.id}
             note={activeNote}
-            onChange={(content) => updateNote(activeNote.id, content)}
+            onChange={(content) => {
+              setSelectedId(activeNote.id)
+              updateNote(activeNote.id, content)
+            }}
             ref={editorRef}
           />
         ) : (
@@ -197,7 +175,7 @@ export function Notes() {
             <p className="mt-3 text-[14px] font-medium">No Note Selected</p>
             <Button
               className="mt-3"
-              onClick={addNote}
+              onClick={startNote}
               size="md"
               variant="filled"
             >

@@ -2,7 +2,6 @@
 
 import { TextArea } from '@/app/components/ui/text-area'
 import { author } from '@/app/data/author'
-import { getMailLink } from '@/app/utils/urls'
 import {
   IconChevronDown,
   IconCirclePlus,
@@ -14,23 +13,11 @@ import {
   IconVideo,
 } from '@tabler/icons-react'
 import { Button, Input } from 'glisse'
-import {
-  type FormEvent,
-  type KeyboardEvent,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { type KeyboardEvent, useEffect, useRef } from 'react'
 import { Avatar } from './avatar'
 import { Sidebar } from './sidebar'
-
-/** How long the form stays locked while the mail app opens. */
-const MAIL_APP_DELAY_MS = 500
-
-const welcomeMessages = [
-  'Hi, I’m Mehdi, a front-end developer from Algeria.',
-  'Have a project or an idea in mind? Write your subject and message below.',
-]
+import { useDraft } from './use-draft'
+import { welcomeMessages } from './welcome'
 
 const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
   if (event.key !== 'Enter' || event.shiftKey) return
@@ -42,36 +29,23 @@ const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
 /** Writes an email to the author, opened in the visitor's mail app. */
 export function Messages() {
   const subjectRef = useRef<HTMLInputElement>(null)
-  const [subject, setSubject] = useState('')
-  const [body, setBody] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const trimmedSubject = subject.trim()
-  const trimmedBody = body.trim()
+  const {
+    body,
+    canSend,
+    clear,
+    isSending,
+    preview,
+    send,
+    setBody,
+    setSubject,
+    subject,
+  } = useDraft()
 
   const focusSubject = () => subjectRef.current?.focus({ preventScroll: true })
 
-  const clearDraft = () => {
-    setSubject('')
-    setBody('')
-  }
-
   const composeMessage = () => {
-    clearDraft()
+    clear()
     focusSubject()
-  }
-
-  const sendMessage = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!trimmedSubject || !trimmedBody) return
-
-    setIsSubmitting(true)
-    window.location.assign(
-      getMailLink(author.email, trimmedSubject, trimmedBody)
-    )
-    window.setTimeout(() => {
-      clearDraft()
-      setIsSubmitting(false)
-    }, MAIL_APP_DELAY_MS)
   }
 
   useEffect(() => {
@@ -83,7 +57,7 @@ export function Messages() {
       <Sidebar
         onCompose={composeMessage}
         onSelect={focusSubject}
-        preview={trimmedBody || trimmedSubject || 'Start a conversation'}
+        preview={preview}
       />
 
       <main className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden">
@@ -139,7 +113,7 @@ export function Messages() {
             </div>
           ))}
 
-          {trimmedBody && (
+          {body.trim() && (
             <div className="flex flex-col items-end">
               <p className="max-w-[72%] rounded-2xl rounded-br-xs bg-[#007aff] px-3.5 py-2 text-[12.3px] leading-relaxed whitespace-pre-wrap text-white">
                 {body}
@@ -151,12 +125,12 @@ export function Messages() {
 
         <form
           className="shrink-0 border-t border-[#e5e5e5] bg-white px-4 py-2.5 dark:border-white/10 dark:bg-[#1e1e1e]"
-          onSubmit={sendMessage}
+          onSubmit={send}
         >
           <Input
             aria-label="Email subject"
             className="mb-2 max-w-none!"
-            disabled={isSubmitting}
+            disabled={isSending}
             icon={<IconMail aria-hidden />}
             onValueChange={setSubject}
             placeholder="Subject: what would you like to discuss?"
@@ -177,7 +151,7 @@ export function Messages() {
             <TextArea
               aria-label="Email message body"
               className="min-h-8 flex-1"
-              disabled={isSubmitting}
+              disabled={isSending}
               onChange={(event) => setBody(event.target.value)}
               onKeyDown={submitOnEnter}
               placeholder="iMessage"
@@ -201,11 +175,11 @@ export function Messages() {
             />
             <Button
               aria-label="Send email"
-              disabled={!trimmedSubject || !trimmedBody}
+              disabled={!canSend}
               icon={<IconSend2 aria-hidden stroke={2.2} />}
-              loading={isSubmitting}
+              loading={isSending}
               size="md"
-              title={isSubmitting ? 'Opening mail app' : 'Send email'}
+              title={isSending ? 'Opening mail app' : 'Send email'}
               type="submit"
               variant="filled"
             />

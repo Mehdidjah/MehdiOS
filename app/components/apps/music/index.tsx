@@ -7,8 +7,9 @@ import { setVolume } from '@/app/features/settings'
 import { useDispatch, useSelector } from '@/app/store'
 import { iconSrc } from '@/app/utils/icons'
 import {
+  formatDuration,
   getMusicPlayer,
-  playMusic,
+  restartTrack,
   togglePlayback,
   track,
 } from '@/app/utils/music-player'
@@ -33,13 +34,9 @@ import {
 } from '@tabler/icons-react'
 import { Button, Glass, SearchField, Slider } from 'glisse'
 import Image from 'next/image'
-import {
-  type ComponentType,
-  type CSSProperties,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { type ComponentType, type CSSProperties, useRef, useState } from 'react'
+import { isTrackFound } from './search'
+import { useMusicProgress } from './use-music-progress'
 
 const navigation = [
   { icon: IconSearch, label: 'Search' },
@@ -61,27 +58,13 @@ const library = [
 const sectionTitleClass =
   'hidden px-2 text-[10px] font-semibold tracking-[0.08em] text-black/35 uppercase md:block dark:text-white/35'
 
-const searchText = `${track.title} ${track.artist} ${track.album}`.toLowerCase()
-
 /** The color of filled sliders and buttons. */
 const roseAccent = { '--lg-fill': 'var(--color-rose-500)' } as CSSProperties
-
-const restartTrack = () => {
-  getMusicPlayer().currentTime = 0
-  playMusic()
-}
-
-/** Minutes and seconds, for example "3:05". */
-const formatDuration = (seconds: number) => {
-  const minutes = Math.floor(seconds / 60)
-  const rest = String(Math.floor(seconds % 60)).padStart(2, '0')
-  return `${minutes}:${rest}`
-}
 
 export function Music() {
   const searchRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
-  const isTrackVisible = searchText.includes(query.trim().toLowerCase())
+  const isTrackVisible = isTrackFound(query)
 
   return (
     <div
@@ -298,36 +281,7 @@ function Player() {
 }
 
 function ProgressSlider() {
-  const [{ currentTime, duration }, setProgress] = useState({
-    currentTime: 0,
-    duration: 0,
-  })
-
-  useEffect(() => {
-    const player = getMusicPlayer()
-    const sync = () =>
-      setProgress({
-        currentTime: player.currentTime,
-        duration: player.duration || 0,
-      })
-
-    player.addEventListener('timeupdate', sync)
-    player.addEventListener('seeking', sync)
-    player.addEventListener('loadedmetadata', sync)
-
-    if (player.readyState === HTMLMediaElement.HAVE_NOTHING) {
-      player.preload = 'metadata'
-    } else {
-      // Announces the progress of a song that is already loaded.
-      player.dispatchEvent(new Event('timeupdate'))
-    }
-
-    return () => {
-      player.removeEventListener('timeupdate', sync)
-      player.removeEventListener('seeking', sync)
-      player.removeEventListener('loadedmetadata', sync)
-    }
-  }, [])
+  const { currentTime, duration } = useMusicProgress()
 
   // On a phone the slider needs the room of the times.
   const timeClass =

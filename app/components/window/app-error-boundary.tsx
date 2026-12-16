@@ -1,11 +1,10 @@
 'use client'
 
 import { Component, type ReactNode } from 'react'
-import { TitledWindow } from './titled-window'
 
-/** Keeps the desktop and the other windows alive when one app fails. */
+/** Keeps the other apps alive when one fails, and shows `fallback` instead. */
 export class AppErrorBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; fallback: ReactNode },
   { hasFailed: boolean }
 > {
   state = { hasFailed: false }
@@ -15,14 +14,6 @@ export class AppErrorBoundary extends Component<
   }
 
   render() {
-    if (!this.state.hasFailed) return this.props.children
-
-    return (
-      <TitledWindow>
-        <p className="p-4 text-center">
-          This app could not be opened. Reload the page to try again.
-        </p>
-      </TitledWindow>
-    )
+    return this.state.hasFailed ? this.props.fallback : this.props.children
   }
 }
