@@ -46,6 +46,10 @@ export const metadata: Metadata = {
   },
 }
 
+/*
+  Glisse's script brings its stylesheet. Importing it here too would load it
+  twice, and the boot screen covers the page until the script has run.
+*/
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -57,7 +61,8 @@ export default function RootLayout({
         <ReduxProvider>
           <ThemeProvider
             enableSystem
-            attribute="class"
+            // Glisse reads `data-theme`, Tailwind's `dark:` the class.
+            attribute={['class', 'data-theme']}
             disableTransitionOnChange
           >
             <Wallpaper />

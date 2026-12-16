@@ -36,6 +36,7 @@ A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Ta
 - Language: [TypeScript 6](https://www.typescriptlang.org/)
 - Styling: [Tailwind CSS 4](https://tailwindcss.com/)
 - State: [Redux Toolkit](https://redux-toolkit.js.org/) and [React Redux](https://react-redux.js.org/)
+- Liquid Glass panels and controls: [Glisse](https://github.com/0kzh/glisse)
 - Animation: [GSAP](https://gsap.com/) for the windows and CSS for the menus
 - Theme management: [next-themes](https://github.com/pacocoursey/next-themes)
 - Icons: [Tabler Icons](https://tabler.io/icons) and [React Icons](https://react-icons.github.io/react-icons/)
