@@ -1,10 +1,10 @@
 'use client'
 
-import { LiquidGlassStudio } from '@/app/components/ui/liquid-glass-studio'
 import { setBrightness, setVolume } from '@/app/features/settings'
 import { useClickOutside } from '@/app/hooks/use-click-outside'
 import { useDispatch, useSelector } from '@/app/store'
 import { IconCast } from '@tabler/icons-react'
+import { Button } from 'glisse'
 import { useRef, useState } from 'react'
 import { FaBluetoothB, FaWifi } from 'react-icons/fa'
 import { HiMiniSpeakerWave, HiMiniSpeakerXMark } from 'react-icons/hi2'
@@ -51,25 +51,25 @@ export function ControlCenter() {
       </button>
       {status !== 'closed' && (
         <div
-          className={`fixed top-7 right-2 z-[3100] w-[351px] max-w-[calc(100vw-0.75rem)] text-white ${
+          className={`wallpaper-glass fixed top-7 right-2 z-[3100] w-[351px] max-w-[calc(100vw-0.75rem)] origin-top-right text-white ${
             isOpen ? 'animate-panel-in' : 'animate-panel-out'
           }`}
-          onAnimationEnd={() => {
+          onAnimationEnd={(event) => {
+            // The tiles fade on their own, and their events arrive here too.
+            if (event.target !== event.currentTarget) return
             if (status === 'closing') setStatus('closed')
           }}
         >
-          <LiquidGlassStudio bleed={56}>
-            <div className="max-h-[calc(100dvh-44px)] overflow-y-auto p-[6.5px]">
-              <Controls />
-            </div>
-          </LiquidGlassStudio>
+          <div className="max-h-[calc(100dvh-44px)] scrollbar-none overflow-y-auto p-[6.5px]">
+            <Controls isOpen={isOpen} />
+          </div>
         </div>
       )}
     </div>
   )
 }
 
-function Controls() {
+function Controls({ isOpen }: { isOpen: boolean }) {
   const dispatch = useDispatch()
   const brightness = useSelector((state) => state.settings.brightness)
   const volume = useSelector((state) => state.settings.volume)
@@ -85,7 +85,11 @@ function Controls() {
     setEnabled({ ...enabled, [control]: !enabled[control] })
 
   return (
-    <div className="grid grid-cols-4 grid-rows-[74px_74px_74px_74px_74px_74px_28px] gap-[14px]">
+    <div
+      className={`grid grid-cols-4 grid-rows-[74px_74px_74px_74px_74px_74px_28px] gap-[14px] ${
+        isOpen ? '*:animate-fade-in' : '*:animate-fade-out'
+      }`}
+    >
       <ToggleTile
         icon={<FaWifi className="text-[18px]" />}
         isActive={enabled.wifi}
@@ -110,19 +114,17 @@ function Controls() {
         title="Focus"
       />
       <RoundButton
+        icon={<IconCast stroke={1.8} />}
         isActive={enabled.mirroring}
         label="Screen mirroring"
         onClick={toggle('mirroring')}
-      >
-        <IconCast className="size-5" stroke={1.8} />
-      </RoundButton>
+      />
       <RoundButton
+        icon={<DoubleRectangleIcon className="size-5" />}
         isActive={enabled.duplicate}
         label="Duplicate display"
         onClick={toggle('duplicate')}
-      >
-        <DoubleRectangleIcon className="size-5" />
-      </RoundButton>
+      />
       <SliderTile
         label="Display"
         leading={<SmallSunIcon className="size-4" />}
@@ -143,25 +145,13 @@ function Controls() {
         trailing={<IconCast className="size-4" stroke={1.8} />}
         value={volume}
       />
-      <RoundButton label="Appearance">
-        <IoColorPaletteOutline className="text-[18px]" />
-      </RoundButton>
-      <RoundButton label="Calculator">
-        <IoCalculatorOutline className="text-[18px]" />
-      </RoundButton>
-      <RoundButton label="Power">
-        <IoPowerOutline className="text-[18px]" />
-      </RoundButton>
-      <RoundButton label="Camera">
-        <IoCameraOutline className="text-[18px]" />
-      </RoundButton>
-      <button
-        className="glass-tile col-span-4 h-[28px] w-[111px] justify-self-center rounded-full text-[12px] font-medium text-white/85 transition hover:bg-white/[0.08]"
-        data-liquid-glass
-        type="button"
-      >
+      <RoundButton icon={<IoColorPaletteOutline />} label="Appearance" />
+      <RoundButton icon={<IoCalculatorOutline />} label="Calculator" />
+      <RoundButton icon={<IoPowerOutline />} label="Power" />
+      <RoundButton icon={<IoCameraOutline />} label="Camera" />
+      <Button className="col-span-4 justify-self-center" size="sm">
         Edit Controls
-      </button>
+      </Button>
     </div>
   )
 }

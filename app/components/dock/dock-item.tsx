@@ -1,9 +1,10 @@
+import { Glass } from 'glisse'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 
 /** The size comes from `useDockMagnification`, which sets `--dock-item-size`. */
 const itemClass =
-  'mac-tahoe-dock-button group relative flex size-(--dock-item-size) shrink-0 flex-col items-center justify-center rounded-[20px] [--dock-item-size:57.6px]'
+  'dock-button group relative flex size-(--dock-item-size) shrink-0 flex-col items-center justify-center rounded-[20px] [--dock-item-size:57.6px]'
 
 const defaultImageClass = 'object-contain p-[4px] sm:p-[5px]'
 
@@ -27,9 +28,12 @@ function ItemContent({
       <span className="relative z-10 flex size-full items-center justify-center">
         {children}
       </span>
-      <span className="mac-tahoe-dock-tooltip absolute -top-10 left-1/2 hidden -translate-x-1/2 rounded-full px-3 py-1 text-xs font-medium text-white group-hover:inline-block">
+      <Glass
+        className="absolute! -top-10 left-1/2 hidden -translate-x-1/2 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap text-white group-hover:block"
+        variant="regular"
+      >
         {name}
-      </span>
+      </Glass>
     </>
   )
 }

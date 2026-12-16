@@ -69,7 +69,6 @@ export default function RootLayout({
             <TopBar />
             {children}
             <Dock />
-            <div id="modal" />
           </ThemeProvider>
         </ReduxProvider>
       </body>

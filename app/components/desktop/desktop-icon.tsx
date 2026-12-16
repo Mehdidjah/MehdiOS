@@ -10,7 +10,6 @@ import { useDispatch } from '@/app/store'
 import { Draggable } from '@/app/utils/gsap'
 import Image from 'next/image'
 import { memo, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { IconMenu } from './icon-menu'
 import { RenameField } from './rename-field'
 
@@ -86,15 +85,12 @@ export const DesktopIcon = memo(function DesktopIcon({
           position={menu.position}
         />
       )}
-      {isConfirmingDelete &&
-        createPortal(
-          <Alert
-            message={`${name} will be moved to Trash. \n You can restore later`}
-            onClose={() => setIsConfirmingDelete(false)}
-            onConfirm={() => dispatch(moveToTrash(folder))}
-          />,
-          document.getElementById('modal')!
-        )}
+      <Alert
+        isOpen={isConfirmingDelete}
+        message={`${name} will be moved to Trash. \n You can restore later`}
+        onClose={() => setIsConfirmingDelete(false)}
+        onConfirm={() => dispatch(moveToTrash(folder))}
+      />
     </>
   )
 })

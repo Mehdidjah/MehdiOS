@@ -1,6 +1,7 @@
 'use client'
 
 import { getAppName } from '@/app/components/apps/registry'
+import { GlassLayer } from '@/app/components/ui/glass-layer'
 import { selectActiveWindow } from '@/app/features/windows'
 import { useMusicSync } from '@/app/hooks/use-music-sync'
 import { useSelector } from '@/app/store'
@@ -23,7 +24,7 @@ const menus = [
 ]
 
 const menuButtonClass =
-  'mac-tahoe-panel-button h-[22px] items-center rounded-full px-2 text-[13px] whitespace-nowrap text-white/95 sm:px-2.5'
+  'top-bar-button h-[22px] items-center rounded-full px-2 text-[13px] whitespace-nowrap text-white/95 sm:px-2.5'
 
 export function TopBar() {
   const activeWindow = useSelector(selectActiveWindow)
@@ -32,8 +33,16 @@ export function TopBar() {
 
   return (
     <>
-      <div className="mac-tahoe-panel-flat sticky top-0 z-[3000] flex h-7 items-center justify-between px-2 text-xs font-medium text-white sm:px-4 sm:text-sm">
-        <div className="flex h-full min-w-0 items-center gap-0.5 sm:gap-1">
+      <div
+        className="sticky top-0 z-[3000] flex h-7 items-center justify-between px-2 text-xs font-medium text-white sm:px-4 sm:text-sm"
+        data-theme="dark"
+      >
+        {/* Without a lit rim, which would frame the bar. */}
+        <GlassLayer
+          className="wallpaper-glass [--lg-rim-shine:0]!"
+          variant="regular"
+        />
+        <div className="relative flex h-full min-w-0 items-center gap-0.5 sm:gap-1">
           <AppleMenu />
           <button
             className={`flex font-semibold ${menuButtonClass}`}
@@ -52,7 +61,7 @@ export function TopBar() {
           ))}
         </div>
 
-        <div className="flex h-full items-center gap-1.5">
+        <div className="relative flex h-full items-center gap-1.5">
           <ControlCenter />
           <div className="px-1.5 text-[12px]">
             <Weather />

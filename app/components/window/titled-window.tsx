@@ -5,6 +5,7 @@ import {
   IconLayoutBoard,
   IconListDetails,
 } from '@tabler/icons-react'
+import { Glass } from 'glisse'
 import type { ReactNode } from 'react'
 import { useWindow } from './window-context'
 import { WindowControls } from './window-controls'
@@ -27,9 +28,11 @@ function MoveAndResizeMenu() {
       className="invisible absolute top-7 -left-5 z-1000 transition-all delay-200 group-hover/fullscreen:visible"
       onClick={(event) => event.stopPropagation()}
     >
-      <div className="relative w-56 rounded-md border-2 border-[#e1e1e1] bg-[#f3f3f3] p-2 shadow-xl dark:border-[#3e3e3e] dark:bg-[#181818]">
-        <span className="absolute -top-[9px] left-5 block size-4 rotate-45 rounded-tl border-t-2 border-l-2 border-[#e1e1e1] bg-[#f3f3f3] dark:border-[#3e3e3e] dark:bg-[#181818]" />
-        <h2 className="text-start text-sm font-medium text-[#afafaf]">
+      <Glass
+        className="w-56 rounded-[20px] p-2 text-(--lg-foreground)"
+        variant="regular"
+      >
+        <h2 className="px-2 pt-1 text-start text-sm font-medium text-(--lg-muted)">
           Move & Resize
         </h2>
         <div className="grid grid-cols-4 items-center gap-5 p-4">
@@ -45,15 +48,15 @@ function MoveAndResizeMenu() {
             </div>
           ))}
         </div>
-        <div className="mb-1 h-px bg-[#bbb] dark:bg-[#5b5b5b]" />
+        <div className="mx-2 mb-1.5 h-px bg-(--lg-separator)" />
         <div
-          className="bg-primary flex w-full items-center justify-between rounded-md px-2 py-[2px] text-sm text-white"
+          className="bg-primary flex w-full items-center justify-between rounded-full px-3 py-1 text-sm text-white"
           onClick={toggleFullscreen}
         >
           <span>{isFullscreen ? 'Exit Full Screen' : 'Full Screen'}</span>
           <IconChevronRight className="size-5" stroke={2} />
         </div>
-      </div>
+      </Glass>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { getApp } from '@/app/components/apps/registry'
-import { LiquidGlassStudio } from '@/app/components/ui/liquid-glass-studio'
+import { GlassLayer } from '@/app/components/ui/glass-layer'
 import { author } from '@/app/data/author'
 import { minimizeWindow, openWindow, selectItems } from '@/app/features/windows'
 import type { Folder } from '@/app/features/windows/folders'
@@ -37,11 +37,14 @@ export function Dock() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[18px] z-40 flex justify-center sm:bottom-6">
-      <LiquidGlassStudio bleed={72} canvasOpacity={0.72}>
+    <div
+      className="wallpaper-glass pointer-events-none fixed inset-x-0 bottom-[18px] z-40 flex justify-center sm:bottom-6"
+      data-theme="dark"
+    >
+      <div className="pointer-events-auto relative h-[78px] rounded-[23px]">
+        <GlassLayer variant="clear" />
         <div
-          className="pointer-events-auto relative flex h-[78px] items-end justify-center gap-[3px] rounded-[23px] px-[7px] py-[10px]"
-          data-liquid-glass
+          className="relative flex h-full items-end justify-center gap-[3px] px-[7px] py-[10px]"
           ref={dockRef}
         >
           <DockIcon
@@ -79,7 +82,7 @@ export function Dock() {
             <IconBrandGithub className="size-8 text-white/95" stroke={1.4} />
           </DockLink>
         </div>
-      </LiquidGlassStudio>
+      </div>
     </div>
   )
 }

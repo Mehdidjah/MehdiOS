@@ -2,11 +2,9 @@
 
 import type { MenuPosition } from '@/app/hooks/use-context-menu'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
+import { GlassLayer } from './glass-layer'
 
 const SCREEN_MARGIN = 10
-
-const menuSurfaceClass =
-  'border-black/[0.08] bg-[rgba(245,245,247,0.72)] text-gray-900 shadow-[0_10px_30px_rgba(0,0,0,0.06),inset_0_0_0_1px_rgba(255,255,255,0.6)] ring-1 ring-inset ring-white/60 backdrop-blur-[24px] backdrop-saturate-150 dark:border-white/10 dark:bg-[rgba(18,18,18,0.75)] dark:text-white dark:shadow-[0_10px_40px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(255,255,255,0.08)] dark:ring-white/[0.08]'
 
 /** A menu at the pointer, kept inside the screen. */
 export function ContextMenu({
@@ -37,7 +35,7 @@ export function ContextMenu({
   return (
     <div
       aria-label={label}
-      className={`animate-menu-in fixed z-[9999] min-w-[220px] rounded-xl border px-1 py-1.5 ${menuSurfaceClass}`}
+      className="animate-menu-in *:animate-fade-in fixed z-[9999] min-w-[220px] rounded-[20px] text-(--lg-foreground)"
       onContextMenu={(event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -46,7 +44,8 @@ export function ContextMenu({
       ref={menuRef}
       role="menu"
     >
-      {children}
+      <GlassLayer variant="regular" />
+      <div className="relative p-1.5">{children}</div>
     </div>
   )
 }
@@ -65,8 +64,8 @@ export function ContextSubmenu({
   return (
     <div
       aria-label={label}
-      className={`animate-submenu-in absolute z-10 min-w-[170px] rounded-xl border px-1 py-1 ${menuSurfaceClass} ${
-        align === 'top' ? 'top-0' : 'bottom-0'
+      className={`animate-submenu-in *:animate-fade-in absolute z-10 min-w-[170px] rounded-[20px] ${
+        align === 'top' ? '-top-1.5' : '-bottom-1.5'
       } ${
         side === 'right'
           ? 'left-full ml-1 [--submenu-offset:-5px]'
@@ -74,7 +73,8 @@ export function ContextSubmenu({
       }`}
       role="menu"
     >
-      {children}
+      <GlassLayer variant="regular" />
+      <div className="relative p-1.5">{children}</div>
     </div>
   )
 }
@@ -106,14 +106,14 @@ export function ContextMenuItem({
       aria-disabled={disabled || undefined}
       aria-expanded={submenu ? submenuExpanded : undefined}
       aria-haspopup={submenu ? 'menu' : undefined}
-      className="group flex h-8 w-full items-center gap-3 rounded-lg px-3 text-sm text-gray-900 transition-colors hover:bg-[#007aff] hover:text-white focus-visible:bg-[#007aff] focus-visible:text-white focus-visible:outline-none disabled:cursor-default disabled:text-gray-400 disabled:hover:bg-transparent disabled:hover:text-gray-400 dark:text-white/90 dark:disabled:text-white/30 dark:disabled:hover:text-white/30"
+      className="group flex h-8 w-full items-center gap-3 rounded-[14px] px-3 text-sm transition-colors hover:bg-[#007aff] hover:text-white focus-visible:bg-[#007aff] focus-visible:text-white focus-visible:outline-none disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-inherit"
       disabled={disabled}
       onClick={onClick}
       role={radio ? 'menuitemradio' : 'menuitem'}
       type="button"
     >
       {icon && (
-        <span className="flex size-4 shrink-0 items-center justify-center text-gray-500 transition-colors group-hover:text-white group-focus-visible:text-white group-disabled:text-gray-300 dark:text-white/60 dark:group-disabled:text-white/25">
+        <span className="flex size-4 shrink-0 items-center justify-center text-(--lg-muted) transition-colors group-hover:text-white group-focus-visible:text-white group-disabled:text-inherit">
           {icon}
         </span>
       )}
@@ -135,12 +135,12 @@ export function ContextMenuItem({
         </svg>
       )}
       {shortcut && !checked && (
-        <span className="shrink-0 text-xs text-gray-500 transition-colors group-hover:text-white/80 group-focus-visible:text-white/80 dark:text-white/45">
+        <span className="shrink-0 text-xs text-(--lg-muted) transition-colors group-hover:text-white/80 group-focus-visible:text-white/80 group-disabled:text-inherit">
           {shortcut}
         </span>
       )}
       {submenu && (
-        <span className="shrink-0 text-[10px] text-gray-400 transition-colors group-hover:text-white/80 group-focus-visible:text-white/80 dark:text-white/45">
+        <span className="shrink-0 text-[10px] text-(--lg-muted) transition-colors group-hover:text-white/80 group-focus-visible:text-white/80 group-disabled:text-inherit">
           ▶
         </span>
       )}
@@ -149,7 +149,5 @@ export function ContextMenuItem({
 }
 
 export function ContextMenuSeparator() {
-  return (
-    <div aria-hidden className="mx-2 my-1 h-px bg-black/5 dark:bg-white/10" />
-  )
+  return <div aria-hidden className="mx-3 my-1 h-px bg-(--lg-separator)" />
 }
