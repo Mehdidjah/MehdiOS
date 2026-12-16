@@ -85,7 +85,11 @@ export function runJavaScript(code: string): Promise<RunJavaScriptResult> {
     }
     worker.onerror = (event) => {
       event.preventDefault()
-      finish({ console: '', result: '', error: event.message || 'Script error' })
+      finish({
+        console: '',
+        result: '',
+        error: event.message || 'Script error',
+      })
     }
 
     worker.postMessage(code)

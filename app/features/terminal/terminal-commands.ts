@@ -1,14 +1,3 @@
-export const commands = [
-  'help',
-  'clear',
-  'ls',
-  'pwd',
-  'cd',
-  'cat',
-  'exit',
-  'node',
-]
-
 export const commandsHelp = [
   {
     command: 'cat <directory>',
@@ -25,3 +14,5 @@ export const commandsHelp = [
   { command: 'exit', action: 'To exit the terminal' },
   { command: 'help', action: 'To show all available commands' },
 ]
+
+export const commands = commandsHelp.map(({ command }) => command.split(' ')[0])

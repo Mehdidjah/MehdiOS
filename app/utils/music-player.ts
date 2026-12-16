@@ -1,16 +1,38 @@
-const MUSIC_SOURCE = '/assets/music/starboy.mp3'
+/** The only song. */
+export const track = {
+  album: 'Starboy',
+  artist: 'The Weeknd',
+  duration: '3:50',
+  title: 'Starboy',
+}
 
-let musicPlayer: HTMLAudioElement | null = null
+let musicPlayer: HTMLAudioElement | undefined
 
-/** Returns the one client-side audio element shared by Music and Control Center. */
-export function getMusicPlayer(): HTMLAudioElement | null {
-  if (typeof window === 'undefined') return null
-
+/** The audio element shared by Music and Control Center. Browser only. */
+export const getMusicPlayer = () => {
   if (!musicPlayer) {
-    musicPlayer = new Audio(MUSIC_SOURCE)
+    musicPlayer = new Audio()
     musicPlayer.loop = true
-    musicPlayer.preload = 'metadata'
+    // Nothing is downloaded until Music opens or the song is played.
+    musicPlayer.preload = 'none'
+    musicPlayer.src = '/assets/music/starboy.mp3'
   }
 
   return musicPlayer
+}
+
+export const playMusic = () => {
+  const player = getMusicPlayer()
+
+  player.play().catch((error: unknown) => {
+    console.error('Failed to play audio:', error)
+    player.pause()
+  })
+}
+
+export const togglePlayback = () => {
+  const player = getMusicPlayer()
+
+  if (player.paused) playMusic()
+  else player.pause()
 }

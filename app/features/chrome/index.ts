@@ -1,10 +1,17 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { closeWindow } from '@/app/features/windows'
+import { getHostname, getSearchQuery, isSameUrl } from '@/app/utils/urls'
+import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit'
+
+const MAX_TABS = 8
 
 export interface BrowserTab {
   id: string
-  url: string
   title: string
-  iframe_url: string
+  /** Visited URLs, oldest first. Empty on the start page. */
+  history: string[]
+  historyIndex: number
+  /** Changes whenever Safari, and not the page itself, has to load the URL. */
+  loadId: number
 }
 
 interface ChromeState {
@@ -12,113 +19,134 @@ interface ChromeState {
   focusedTab: string
 }
 
-const createInitialTab = (): BrowserTab => ({
-  id: crypto.randomUUID(),
+interface Page {
+  url: string
+  title?: string
+}
+
+const createTab = (): BrowserTab => ({
+  id: nanoid(),
   title: 'New Tab',
-  url: '',
-  iframe_url: '',
+  history: [],
+  historyIndex: -1,
+  loadId: 0,
 })
 
-const initialTab = createInitialTab()
-const initialState: ChromeState = {
-  tabs: [initialTab],
-  focusedTab: initialTab.id,
+const createState = (): ChromeState => {
+  const tab = createTab()
+  return { tabs: [tab], focusedTab: tab.id }
+}
+
+export const getTabUrl = ({ history, historyIndex }: BrowserTab) =>
+  history[historyIndex] ?? ''
+
+const getDefaultTitle = (url: string) =>
+  getSearchQuery(url) || getHostname(url).split('.')[0] || 'New Tab'
+
+const findFocusedTab = (state: ChromeState) =>
+  state.tabs.find((tab) => tab.id === state.focusedTab)
+
+const visit = (tab: BrowserTab, { title, url }: Page) => {
+  const knownIndex = tab.history.findLastIndex((entry) => isSameUrl(entry, url))
+
+  if (knownIndex === -1) {
+    tab.history = [...tab.history.slice(0, tab.historyIndex + 1), url]
+    tab.historyIndex = tab.history.length - 1
+  } else {
+    tab.historyIndex = knownIndex
+  }
+  tab.title = title || getDefaultTitle(url)
+}
+
+const addTab = (state: ChromeState, page?: Page) => {
+  if (state.tabs.length >= MAX_TABS) return
+
+  const tab = createTab()
+  if (page) visit(tab, page)
+  state.tabs.push(tab)
+  state.focusedTab = tab.id
 }
 
 const chromeSlice = createSlice({
   name: 'chrome',
-  initialState,
+  initialState: createState,
   reducers: {
-    addNewtab: (state) => {
-      if (state.tabs.length < 8) {
-        const newTab = createInitialTab()
-        state.tabs.push(newTab)
-        state.focusedTab = newTab.id
-      }
-    },
-    openUrlTab: (
-      state,
-      action: PayloadAction<{ title: string; live_url: string }>
-    ) => {
-      if (state.tabs.length < 8) {
-        const newTab: BrowserTab = {
-          id: crypto.randomUUID(),
-          title: action.payload.title,
-          url: action.payload.live_url,
-          iframe_url: action.payload.live_url,
-        }
-        state.tabs.push(newTab)
-        state.focusedTab = newTab.id
-      }
-    },
+    addNewTab: (state) => addTab(state),
+    openUrlTab: (state, action: PayloadAction<Page>) =>
+      addTab(state, action.payload),
     removeTab: (state, action: PayloadAction<string>) => {
-      if (state.tabs.length >= 2) {
-        state.tabs = state.tabs.filter((tab) => tab.id !== action.payload)
-        if (state.focusedTab === action.payload) {
-          state.focusedTab = state.tabs[state.tabs.length - 1]?.id ?? ''
-        }
+      state.tabs = state.tabs.filter((tab) => tab.id !== action.payload)
+      if (state.focusedTab === action.payload) {
+        state.focusedTab = state.tabs.at(-1)?.id ?? ''
       }
     },
     focusTab: (state, action: PayloadAction<string>) => {
-      if (state.tabs.some((tab) => tab.id === action.payload)) {
-        state.focusedTab = action.payload
-      }
+      state.focusedTab = action.payload
     },
-    updateTab: (
-      state,
-      action: PayloadAction<{ url?: string; iframe_url?: string; title?: string }>
-    ) => {
-      const tab = state.tabs.find((tab) => tab.id === state.focusedTab)
+    /** Loads a page or a search in the focused tab. */
+    navigate: (state, action: PayloadAction<Page>) => {
+      const tab = findFocusedTab(state)
+      if (!tab) return
+
+      visit(tab, action.payload)
+      tab.loadId += 1
+    },
+    /** Follows the page when a link or a redirect took it somewhere else. */
+    syncPage: (state, action: PayloadAction<Page>) => {
+      const tab = findFocusedTab(state)
+      if (!tab) return
+
+      const { title, url } = action.payload
+      if (!isSameUrl(url, getTabUrl(tab))) visit(tab, { title, url })
+      else if (title) tab.title = title
+    },
+    moveInHistory: (state, action: PayloadAction<-1 | 1>) => {
+      const tab = findFocusedTab(state)
+      const nextUrl = tab?.history[tab.historyIndex + action.payload]
+      if (!tab || !nextUrl) return
+
+      tab.historyIndex += action.payload
+      tab.title = getDefaultTitle(nextUrl)
+      tab.loadId += 1
+    },
+    reloadTab: (state) => {
+      const tab = findFocusedTab(state)
+      if (tab) tab.loadId += 1
+    },
+    showStartPage: (state) => {
+      const tab = findFocusedTab(state)
       if (tab) {
-        if (action.payload.url !== undefined) {
-          tab.url = action.payload.url
-          if (!action.payload.title) {
-            try {
-              const urlObj = new URL(action.payload.url)
-              const hostname = urlObj.hostname.replace('www.', '')
-              tab.title = hostname.split('.')[0] || 'New Tab'
-            } catch {
-              if (action.payload.url.includes('startpage.com/sp/search')) {
-                tab.title = 'StartPage Search'
-              } else if (action.payload.url.includes('html.duckduckgo.com')) {
-                tab.title = 'DuckDuckGo Search'
-              } else if (action.payload.url.includes('lite.duckduckgo.com')) {
-                tab.title = 'DuckDuckGo Search'
-              } else if (action.payload.url.includes('bing.com/search')) {
-                tab.title = 'Bing Search'
-              } else if (action.payload.url.includes('duckduckgo.com/html')) {
-                tab.title = 'DuckDuckGo Search'
-              } else if (action.payload.url.includes('google.com/search')) {
-                tab.title = 'Google Search'
-              } else {
-                tab.title = 'New Tab'
-              }
-            }
-          }
-        }
-        if (action.payload.iframe_url !== undefined) {
-          tab.iframe_url = action.payload.iframe_url
-        }
-        if (action.payload.title !== undefined) {
-          tab.title = action.payload.title
-        }
+        Object.assign(tab, {
+          title: 'Start Page',
+          history: [],
+          historyIndex: -1,
+        })
       }
     },
-    resetChrome: (state) => {
-      const newTab = createInitialTab()
-      state.focusedTab = newTab.id
-      state.tabs = [newTab]
-    },
+  },
+  extraReducers: (builder) => {
+    // Safari starts over with one empty tab the next time it opens.
+    builder.addCase(closeWindow, (state, action) =>
+      action.payload === 'chrome' ? createState() : state
+    )
+  },
+  selectors: {
+    selectFocusedTab: (state) => findFocusedTab(state) ?? state.tabs[0],
   },
 })
 
 export const {
-  addNewtab,
+  addNewTab,
+  openUrlTab,
   removeTab,
   focusTab,
-  resetChrome,
-  updateTab,
-  openUrlTab,
+  navigate,
+  syncPage,
+  moveInHistory,
+  reloadTab,
+  showStartPage,
 } = chromeSlice.actions
+
+export const { selectFocusedTab } = chromeSlice.selectors
 
 export const chromeReducer = chromeSlice.reducer

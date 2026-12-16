@@ -1,30 +1,23 @@
-export class Clock {
-  private readonly dateOptions: Intl.DateTimeFormatOptions = {
-    weekday: 'short',
-    month: 'short',
-    day: '2-digit',
-  }
+const createFormat = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-US', options)
 
-  private readonly timeOptions: Intl.DateTimeFormatOptions = {
-    minute: '2-digit',
-    hour: '2-digit',
-  }
+const timeFormat = createFormat({ hour: '2-digit', minute: '2-digit' })
+const dateFormat = createFormat({
+  weekday: 'short',
+  month: 'short',
+  day: '2-digit',
+})
+const longDateFormat = createFormat({
+  weekday: 'long',
+  month: 'long',
+  day: '2-digit',
+})
 
-  private readonly lockScreenDateOptions: Intl.DateTimeFormatOptions = {
-    weekday: 'long',
-    month: 'long',
-    day: '2-digit',
-  }
+/** For example "09:41 AM". */
+export const formatTime = (date: Date) => timeFormat.format(date)
 
-  getCurrentTime(): string {
-    return new Date().toLocaleTimeString('en-US', this.timeOptions)
-  }
+/** For example "Tue, Jan 09". */
+export const formatDate = (date: Date) => dateFormat.format(date)
 
-  getCurrentDate(): string {
-    return new Date().toLocaleDateString('en-US', this.dateOptions)
-  }
-
-  getLockScreenDate(): string {
-    return new Date().toLocaleDateString('en-US', this.lockScreenDateOptions)
-  }
-}
+/** For example "Tuesday, January 09". */
+export const formatLongDate = (date: Date) => longDateFormat.format(date)

@@ -2,14 +2,15 @@
 
 A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Tailwind CSS. It recreates a desktop-style experience with draggable windows, a magnifying dock, a lock screen, system menus, and portfolio apps for projects, notes, messages, and more.
 
-![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-blue?style=for-the-badge&logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwind-css)
 
 ## Features
 
 ### Desktop shell
+
 - Lock screen with animated transition into the desktop
 - Desktop icons with drag support and context menus
 - macOS-style dock with magnification and liquid-glass styling
@@ -17,46 +18,45 @@ A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Ta
 - Theme-aware wallpaper support and settings
 
 ### Built-in apps
+
+- Finder with the projects showcase and the Trash
 - Safari-style browser with tabs and search
+- Messages contact form
+- Contacts and Notes, both saved in the visitor's browser
+- Music
 - Calculator
 - Terminal with a JavaScript console that runs in a sandboxed Web Worker
-- Projects showcase
-- Skills overview
-- iNotes with local persistence
-- Messages contact form
-- Settings
-- Contact profile
 - Typing Master game
-- Resume/PDF preview with native browser rendering
-- Trash bin with restore flow
+- Settings
 
 ## Tech stack
 
-- Framework: [Next.js 15](https://nextjs.org/) with the App Router
+- Framework: [Next.js 16](https://nextjs.org/) with the App Router
 - UI: [React 19](https://react.dev/)
-- Language: [TypeScript](https://www.typescriptlang.org/)
+- Language: [TypeScript 6](https://www.typescriptlang.org/)
 - Styling: [Tailwind CSS 4](https://tailwindcss.com/)
 - State: [Redux Toolkit](https://redux-toolkit.js.org/) and [React Redux](https://react-redux.js.org/)
-- Animation: [GSAP](https://gsap.com/)
+- Animation: [GSAP](https://gsap.com/) for the windows and CSS for the menus
 - Theme management: [next-themes](https://github.com/pacocoursey/next-themes)
 - Icons: [Tabler Icons](https://tabler.io/icons) and [React Icons](https://react-icons.github.io/react-icons/)
 - Weather data: [Open-Meteo](https://open-meteo.com/)
 
 ## Quality and security
 
-- Updated to React 19 and Next.js 15
-- Migrated to Tailwind CSS 4 and the new PostCSS plugin
-- Uses the ESLint CLI instead of deprecated `next lint`
-- Replaced the previous PDF.js viewer dependency chain with native browser PDF rendering
+- ESLint 9 with a flat config, using the Next.js, React Hooks and TypeScript rules
+- Prettier with sorted Tailwind classes
+- Every app is its own JavaScript chunk, downloaded while the visitor is on the lock screen
+- An error in one app shows a message in its window and leaves the desktop running
 - Terminal code runs in the visitor's browser, never on the server
 - Safari's proxy serves pages in a sandboxed origin and refuses private or internal network addresses
-- `npm audit` only reports the PostCSS copy bundled inside Next.js 15, which is fixed in Next.js 16
+
+ESLint stays on version 9 because the plugins in `eslint-config-next` don't support version 10 yet.
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js 18.18+ or newer
+- Node.js 20.9 or newer
 - npm
 
 ### Install
@@ -86,6 +86,7 @@ npm start
 
 ```bash
 npm run lint
+npm run format
 npm run build
 npm audit
 ```
@@ -96,17 +97,26 @@ npm audit
 MehdiOS/
 ├── app/
 │   ├── actions/               # Server actions
-│   ├── components/            # UI and desktop apps
+│   ├── api/browser/           # Safari's proxy and search
+│   ├── components/
+│   │   ├── apps/              # One folder per app, and the registry
+│   │   ├── desktop/           # Boot and lock screens, icons, menus
+│   │   ├── dock/
+│   │   ├── top-bar/           # Menu bar and Control Center
+│   │   ├── ui/                # Shared interface parts
+│   │   └── window/            # Window frame, controls and motion
+│   ├── data/                  # Author details and projects
 │   ├── features/              # Redux slices
 │   ├── hooks/                 # Shared hooks
 │   ├── providers/             # App providers
 │   ├── store/                 # Redux store
 │   ├── utils/                 # Utility helpers
-│   ├── globals.css            # Tailwind v4 theme + app styles
+│   ├── globals.css            # Tailwind theme + app styles
 │   ├── layout.tsx             # Root layout
-│   └── page.tsx               # Desktop entry page
+│   └── page.tsx               # Boot screen, lock screen, then the desktop
 ├── public/
-│   └── assets/                # Wallpapers, icons, images, music, PDFs
+│   └── assets/                # Wallpapers, icons, images, music, PDF
+├── eslint.config.mjs
 ├── next.config.mjs
 ├── postcss.config.mjs
 ├── package.json
@@ -115,13 +125,21 @@ MehdiOS/
 
 ## Customization
 
+### Author
+
+Update your name, photo, email and links in `app/data/author.ts`.
+
+### Apps
+
+Add the app's folder under `app/components/apps/`, then register its icon, window and content in `app/components/apps/registry.tsx`. Its desktop icon or dock entry comes from `app/features/windows/folders.ts`.
+
 ### Wallpapers
 
-Add wallpapers under `public/assets/background/` and update the options in `app/components/settings/wallpaper.tsx`.
+Add wallpapers under `public/assets/background/` and update the options in `app/components/apps/settings/wallpapers.ts`.
 
 ### Projects
 
-Update the project data in `app/components/projects/projects.ts`.
+Update the project data in `app/data/projects/index.ts`.
 
 ### Icons
 
@@ -130,7 +148,7 @@ Dock and desktop icon assets live under `public/assets/icons/` and `public/asset
 ## Notes
 
 - The weather widget gracefully falls back when geolocation is unavailable.
-- PDF viewing now relies on the browser's native PDF support, which keeps the implementation simpler and reduces dependency risk.
+- The resume is served from `/assets/pdf/resume.pdf`. No app links to it yet.
 
 ## Author
 

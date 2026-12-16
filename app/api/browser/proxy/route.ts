@@ -1,6 +1,6 @@
+import { NextRequest, NextResponse } from 'next/server'
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'
-import { NextRequest, NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,9 +43,7 @@ const isPrivateAddress = (address: string): boolean => {
   if (mappedHex) {
     const high = Number.parseInt(mappedHex[1], 16)
     const low = Number.parseInt(mappedHex[2], 16)
-    return isPrivateIPv4(
-      `${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`
-    )
+    return isPrivateIPv4(`${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`)
   }
 
   return (
@@ -255,7 +253,8 @@ export async function GET(request: NextRequest) {
       return blockedResponse(508)
     }
 
-    const contentType = response.headers.get('content-type') ?? 'text/html; charset=utf-8'
+    const contentType =
+      response.headers.get('content-type') ?? 'text/html; charset=utf-8'
     const headers = new Headers({
       'cache-control': 'no-store',
       'content-security-policy': SANDBOX_POLICY,
@@ -265,7 +264,10 @@ export async function GET(request: NextRequest) {
 
     if (contentType.includes('text/html')) {
       const html = await response.text()
-      const proxyEndpoint = new URL(PROXY_PATH, request.nextUrl.origin).toString()
+      const proxyEndpoint = new URL(
+        PROXY_PATH,
+        request.nextUrl.origin
+      ).toString()
       return new NextResponse(
         injectProxyShell(html, targetUrl.toString(), proxyEndpoint),
         { headers, status: response.status }

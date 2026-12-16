@@ -58,11 +58,18 @@ const unwrapDuckDuckGoRedirect = (rawHref: string) => {
 }
 
 const parseSearchResults = (html: string): SearchResult[] => {
-  const matches = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
+  const matches = [
+    ...html.matchAll(
+      /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi
+    ),
+  ]
 
   return matches
     .map((match) => {
-      const resultWindow = html.slice(match.index ?? 0, (match.index ?? 0) + 2500)
+      const resultWindow = html.slice(
+        match.index ?? 0,
+        (match.index ?? 0) + 2500
+      )
       const snippetMatch = resultWindow.match(
         /class="result__snippet"[^>]*>([\s\S]*?)<\/(?:a|div)>/i
       )
@@ -73,7 +80,9 @@ const parseSearchResults = (html: string): SearchResult[] => {
       const url = unwrapDuckDuckGoRedirect(stripTags(match[1]))
       const title = stripTags(match[2])
       const snippet = snippetMatch ? stripTags(snippetMatch[1]) : ''
-      const source = sourceMatch ? stripTags(sourceMatch[1]) : getSourceLabel(url)
+      const source = sourceMatch
+        ? stripTags(sourceMatch[1])
+        : getSourceLabel(url)
 
       if (!url || !title) {
         return null
@@ -90,7 +99,9 @@ const parseSearchResults = (html: string): SearchResult[] => {
     .slice(0, MAX_RESULTS)
 }
 
-const searchWithGoogleApi = async (query: string): Promise<SearchResult[] | null> => {
+const searchWithGoogleApi = async (
+  query: string
+): Promise<SearchResult[] | null> => {
   const apiKey = process.env.GOOGLE_SEARCH_API_KEY
   const searchEngineId =
     process.env.GOOGLE_SEARCH_ENGINE_ID ?? process.env.GOOGLE_SEARCH_CX

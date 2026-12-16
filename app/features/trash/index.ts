@@ -1,35 +1,30 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import { Folder } from '@/app/components/folder/folders'
+import { moveToTrash, putBack } from '@/app/features/windows'
+import type { Folder } from '@/app/features/windows/folders'
+import { createSlice } from '@reduxjs/toolkit'
 
-interface InitialState {
-  items: Folder[]
-}
-
-const initialState: InitialState = {
-  items: [],
-}
+const initialState: { items: Folder[] } = { items: [] }
 
 const trashSlice = createSlice({
   name: 'trash',
   initialState,
   reducers: {
-    addToTrash: (state, actions: PayloadAction<Folder>) => {
-      state.items.push(actions.payload)
-    },
-    removeFromTrash: (
-      state,
-      actions: PayloadAction<{ id: string; name: string }>
-    ) => {
-      // Duplicated folders share an id, so match on id and name together.
-      state.items = state.items.filter(
-        (f) => !(f.name === actions.payload.name && f.id === actions.payload.id)
-      )
-    },
-    cleanTrash: (state) => {
+    emptyTrash: (state) => {
       state.items = []
     },
   },
+  extraReducers: (builder) => {
+    builder
+      .addCase(moveToTrash, (state, action) => {
+        state.items.push(action.payload)
+      })
+      .addCase(putBack, (state, { payload }) => {
+        // Duplicated folders share an id, so match on id and name together.
+        state.items = state.items.filter(
+          ({ id, name }) => id !== payload.id || name !== payload.name
+        )
+      })
+  },
 })
 
-export const { addToTrash, cleanTrash, removeFromTrash } = trashSlice.actions
+export const { emptyTrash } = trashSlice.actions
 export const trashReducer = trashSlice.reducer

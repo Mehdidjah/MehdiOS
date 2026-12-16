@@ -1,101 +1,73 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import macosTahoe from '@/public/assets/background/macos-tahoe.jpg'
-import { StaticImageData } from 'next/image'
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { StaticImageData } from 'next/image'
 
-interface Wallpaper {
+export interface Wallpaper {
   dark: StaticImageData
   light: StaticImageData
 }
 
-interface InitialState {
-  wallpaper: Wallpaper | null
-  screen: 'fullscreen' | 'default'
+interface SettingsState {
+  wallpaper: Wallpaper
+  /** From 0 to 100. */
   brightness: number
+  /** From 0 to 100. */
   volume: number
-  music_status: 'playing' | 'paused'
-  activeApp: {
-    id?: string
-    name: string
-  } | null
-  zIndex: number
+  isMusicPlaying: boolean
   desktop: {
     view: 'vertical' | 'horizontal'
     sort: 'date' | 'name'
   }
 }
 
-const defaultWallpaper: Wallpaper = {
-  dark: macosTahoe,
-  light: macosTahoe,
-}
-
-const initialState: InitialState = {
-  wallpaper: defaultWallpaper,
-  screen: 'default',
+const initialState: SettingsState = {
+  wallpaper: { dark: macosTahoe, light: macosTahoe },
   brightness: 100,
   volume: 50,
-  music_status: 'paused',
-  activeApp: null,
-  zIndex: 1024,
-  desktop: {
-    view: 'vertical',
-    sort: 'date',
-  },
+  isMusicPlaying: false,
+  desktop: { view: 'vertical', sort: 'date' },
 }
+
+const toPercentage = (value: number) => Math.max(0, Math.min(100, value))
 
 const settingsSlice = createSlice({
   name: 'settings',
   initialState,
   reducers: {
-    setWallpaper: (state, actions: PayloadAction<Wallpaper>) => {
-      state.wallpaper = actions.payload
+    setWallpaper: (state, action: PayloadAction<Wallpaper>) => {
+      state.wallpaper = action.payload
     },
-    setScreenMode: (
+    setBrightness: (state, action: PayloadAction<number>) => {
+      state.brightness = toPercentage(action.payload)
+    },
+    setVolume: (state, action: PayloadAction<number>) => {
+      state.volume = toPercentage(action.payload)
+    },
+    setMusicPlaying: (state, action: PayloadAction<boolean>) => {
+      state.isMusicPlaying = action.payload
+    },
+    setDesktopView: (
       state,
-      actions: PayloadAction<'fullscreen' | 'default'>
+      action: PayloadAction<SettingsState['desktop']['view']>
     ) => {
-      state.screen = actions.payload
+      state.desktop.view = action.payload
     },
-    setBrightness: (state, actions: PayloadAction<number>) => {
-      state.brightness = Math.max(0, Math.min(100, actions.payload))
-    },
-    setVolume: (state, actions: PayloadAction<number>) => {
-      state.volume = Math.max(0, Math.min(100, actions.payload))
-    },
-    setMusicStatus: (state, actions: PayloadAction<'playing' | 'paused'>) => {
-      state.music_status = actions.payload
-    },
-    setActiveApp: (
+    setDesktopSort: (
       state,
-      actions: PayloadAction<{ id?: string; name: string } | null>
+      action: PayloadAction<SettingsState['desktop']['sort']>
     ) => {
-      state.activeApp = actions.payload
-    },
-    setZIndex: (state, actions: PayloadAction<number>) => {
-      state.zIndex = actions.payload
-    },
-    setViewOption: (
-      state,
-      actions: PayloadAction<'vertical' | 'horizontal'>
-    ) => {
-      state.desktop.view = actions.payload
-    },
-    setSortOption: (state, actions: PayloadAction<'date' | 'name'>) => {
-      state.desktop.sort = actions.payload
+      state.desktop.sort = action.payload
     },
   },
 })
 
 export const {
   setWallpaper,
-  setScreenMode,
   setBrightness,
   setVolume,
-  setMusicStatus,
-  setActiveApp,
-  setZIndex,
-  setViewOption,
-  setSortOption,
+  setMusicPlaying,
+  setDesktopView,
+  setDesktopSort,
 } = settingsSlice.actions
 
 export const settingsReducer = settingsSlice.reducer

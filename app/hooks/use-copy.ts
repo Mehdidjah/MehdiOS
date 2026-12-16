@@ -1,60 +1,37 @@
 import { useCallback, useState } from 'react'
 
-interface UseCopyReturn {
-  copy: (text: string) => Promise<boolean>
-  isCopied: boolean
-  error: Error | null
+const FEEDBACK_MS = 2000
+
+const copyWithTextArea = (text: string) => {
+  const textArea = document.createElement('textarea')
+  textArea.value = text
+  textArea.style.position = 'fixed'
+  textArea.style.opacity = '0'
+  document.body.append(textArea)
+  textArea.select()
+
+  const isCopied = document.execCommand('copy')
+  textArea.remove()
+  return isCopied
 }
 
-/**
- * Custom hook for copying text to clipboard with feedback
- * @returns Object with copy function, isCopied state, and error state
- */
-export function useCopy(): UseCopyReturn {
+/** Copies text to the clipboard. `isCopied` stays true for two seconds. */
+export function useCopy() {
   const [isCopied, setIsCopied] = useState(false)
-  const [error, setError] = useState<Error | null>(null)
 
-  const copy = useCallback(async (text: string): Promise<boolean> => {
-    if (!text || typeof text !== 'string') {
-      const err = new Error('Invalid text provided')
-      setError(err)
-      return false
-    }
+  const copy = useCallback(async (text: string) => {
+    if (!text) return
 
     try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText) {
-        const textArea = document.createElement('textarea')
-        textArea.value = text
-        textArea.style.position = 'fixed'
-        textArea.style.opacity = '0'
-        document.body.appendChild(textArea)
-        textArea.select()
-        
-        const success = document.execCommand('copy')
-        document.body.removeChild(textArea)
-        
-        if (success) {
-          setIsCopied(true)
-          setError(null)
-          setTimeout(() => setIsCopied(false), 2000)
-          return true
-        } else {
-          throw new Error('Failed to copy using fallback method')
-        }
-      }
+      if (navigator.clipboard) await navigator.clipboard.writeText(text)
+      else if (!copyWithTextArea(text)) return
 
-      await navigator.clipboard.writeText(text)
       setIsCopied(true)
-      setError(null)
-      setTimeout(() => setIsCopied(false), 2000)
-      return true
-    } catch (err) {
-      const error = err instanceof Error ? err : new Error('Failed to copy text')
-      setError(error)
-      setIsCopied(false)
-      return false
+      window.setTimeout(() => setIsCopied(false), FEEDBACK_MS)
+    } catch (error) {
+      console.error('Failed to copy text:', error)
     }
   }, [])
 
-  return { copy, isCopied, error }
+  return { copy, isCopied }
 }

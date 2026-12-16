@@ -8,7 +8,7 @@
 // composites over live DOM content.
 
 export const MAX_SHAPES = 24
-export const MAX_BLUR_RADIUS = 64
+const MAX_BLUR_RADIUS = 64
 
 export const VERTEX_SHADER = /* glsl */ `#version 300 es
 in vec4 a_position;

@@ -2,14 +2,9 @@
 // (bg -> vertical blur -> horizontal blur -> main). Modeled on the
 // MultiPassRenderer in https://github.com/iyinchao/liquid-glass-studio (MIT).
 
-export type UniformValue =
-  | number
-  | number[]
-  | Float32Array
-  | WebGLTexture
-  | null
+type UniformValue = number | number[] | Float32Array | WebGLTexture | null
 
-export interface PassConfig {
+interface PassConfig {
   name: string
   fragment: string
   // uniform name -> source pass name whose output texture is bound
@@ -33,7 +28,11 @@ interface Pass {
   texture: WebGLTexture | null
 }
 
-function compileShader(gl: WebGL2RenderingContext, type: number, source: string) {
+function compileShader(
+  gl: WebGL2RenderingContext,
+  type: number,
+  source: string
+) {
   const shader = gl.createShader(type)
   if (!shader) throw new Error('Failed to create shader')
   gl.shaderSource(shader, source)
@@ -68,10 +67,10 @@ function createProgram(
   return program
 }
 
-function createPassTexture(gl: WebGL2RenderingContext, width: number, height: number) {
+/** Creates a texture that interpolates its pixels and clamps at its edges. */
+function createTexture(gl: WebGL2RenderingContext) {
   const texture = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D, texture)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -86,7 +85,11 @@ export class MultiPassRenderer {
   private width = 0
   private height = 0
 
-  constructor(gl: WebGL2RenderingContext, vertexShader: string, passes: PassConfig[]) {
+  constructor(
+    gl: WebGL2RenderingContext,
+    vertexShader: string,
+    passes: PassConfig[]
+  ) {
     this.gl = gl
 
     this.vao = gl.createVertexArray()
@@ -125,7 +128,18 @@ export class MultiPassRenderer {
       if (pass.config.outputToScreen) continue
       if (pass.texture) gl.deleteTexture(pass.texture)
       if (pass.framebuffer) gl.deleteFramebuffer(pass.framebuffer)
-      pass.texture = createPassTexture(gl, width, height)
+      pass.texture = createTexture(gl)
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        gl.RGBA,
+        width,
+        height,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        null
+      )
       pass.framebuffer = gl.createFramebuffer()
       gl.bindFramebuffer(gl.FRAMEBUFFER, pass.framebuffer)
       gl.framebufferTexture2D(
@@ -146,7 +160,12 @@ export class MultiPassRenderer {
     return pass.locations.get(name) ?? null
   }
 
-  private setUniform(pass: Pass, name: string, value: UniformValue, textureUnit: () => number) {
+  private setUniform(
+    pass: Pass,
+    name: string,
+    value: UniformValue,
+    textureUnit: () => number
+  ) {
     const gl = this.gl
     const location = this.getLocation(pass, name)
     if (location === null || value === null) return
@@ -168,7 +187,8 @@ export class MultiPassRenderer {
       return
     }
 
-    const array = value instanceof Float32Array ? value : new Float32Array(value)
+    const array =
+      value instanceof Float32Array ? value : new Float32Array(value)
     if (name.endsWith('[0]') || array.length > 4) {
       // Structured arrays are dispatched by declared name below instead
       gl.uniform1fv(location, array)
@@ -202,7 +222,9 @@ export class MultiPassRenderer {
       for (const [name, value] of Object.entries(globalUniforms)) {
         this.setUniform(pass, name, value, textureUnit)
       }
-      for (const [name, value] of Object.entries(perPassUniforms[pass.config.name] ?? {})) {
+      for (const [name, value] of Object.entries(
+        perPassUniforms[pass.config.name] ?? {}
+      )) {
         this.setUniform(pass, name, value, textureUnit)
       }
       for (const [name, { size, data }] of Object.entries(vecArrayUniforms)) {
@@ -213,8 +235,12 @@ export class MultiPassRenderer {
       }
 
       if (pass.config.inputs) {
-        for (const [uniformName, sourcePassName] of Object.entries(pass.config.inputs)) {
-          const source = this.passes.find((p) => p.config.name === sourcePassName)
+        for (const [uniformName, sourcePassName] of Object.entries(
+          pass.config.inputs
+        )) {
+          const source = this.passes.find(
+            (p) => p.config.name === sourcePassName
+          )
           if (source?.texture) {
             this.setUniform(pass, uniformName, source.texture, textureUnit)
           }
@@ -241,29 +267,19 @@ export class MultiPassRenderer {
   }
 }
 
-export function loadWallpaperTexture(
+/** Downloads and decodes an image, then uploads it as a texture. */
+export async function loadWallpaperTexture(
   gl: WebGL2RenderingContext,
   src: string
-): Promise<{ texture: WebGLTexture; ratio: number }> {
-  return new Promise((resolve, reject) => {
-    const image = new Image()
-    image.onload = () => {
-      const texture = gl.createTexture()
-      if (!texture) {
-        reject(new Error('Failed to create texture'))
-        return
-      }
-      gl.bindTexture(gl.TEXTURE_2D, texture)
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      resolve({ texture, ratio: image.naturalWidth / image.naturalHeight })
-    }
-    image.onerror = () => reject(new Error(`Failed to load wallpaper: ${src}`))
-    image.src = src
-  })
+) {
+  const image = new Image()
+  image.src = src
+  await image.decode()
+
+  const texture = createTexture(gl)
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+
+  return { texture, ratio: image.naturalWidth / image.naturalHeight }
 }

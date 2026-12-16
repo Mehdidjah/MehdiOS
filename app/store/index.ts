@@ -1,25 +1,25 @@
+import { chromeReducer } from '@/app/features/chrome'
+import { settingsReducer } from '@/app/features/settings'
+import { terminalReducer } from '@/app/features/terminal'
+import { trashReducer } from '@/app/features/trash'
+import { windowsReducer } from '@/app/features/windows'
 import { configureStore } from '@reduxjs/toolkit'
-import { useDispatch as Dispatch, useSelector as Selector } from 'react-redux'
-import { frameReducer } from '../features/window-slice'
-import { terminalReducer } from '../features/terminal'
-import { chromeReducer } from '../features/chrome'
-import { settingsReducer } from '../features/settings'
-import { notesReducer } from '../features/notes'
-import { trashReducer } from '../features/trash'
+import {
+  useDispatch as useReduxDispatch,
+  useSelector as useReduxSelector,
+} from 'react-redux'
 
 export const store = configureStore({
   reducer: {
-    windowFrame: frameReducer,
-    terminal: terminalReducer,
     chrome: chromeReducer,
     settings: settingsReducer,
-    iNotes: notesReducer,
+    terminal: terminalReducer,
     trash: trashReducer,
+    windows: windowsReducer,
   },
 })
 
-export type RootState = ReturnType<typeof store.getState>
-export type AppDispatch = typeof store.dispatch
+type RootState = ReturnType<typeof store.getState>
 
-export const useDispatch = Dispatch.withTypes<AppDispatch>()
-export const useSelector = Selector.withTypes<RootState>()
+export const useDispatch = useReduxDispatch.withTypes<typeof store.dispatch>()
+export const useSelector = useReduxSelector.withTypes<RootState>()
