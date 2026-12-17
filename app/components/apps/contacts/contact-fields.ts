@@ -18,19 +18,19 @@ export const contactFields: ContactFieldOptions[] = [
   {
     label: 'LinkedIn',
     name: 'linkedin',
-    placeholder: 'https://linkedin.com/in/...',
+    placeholder: 'https://linkedin.com/in/…',
     type: 'url',
   },
   {
     label: 'GitHub',
     name: 'github',
-    placeholder: 'https://github.com/...',
+    placeholder: 'https://github.com/…',
     type: 'url',
   },
   {
     label: 'LeetCode',
     name: 'leetcode',
-    placeholder: 'https://leetcode.com/...',
+    placeholder: 'https://leetcode.com/…',
     type: 'text',
   },
 ]

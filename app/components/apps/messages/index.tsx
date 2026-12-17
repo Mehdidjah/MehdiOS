@@ -1,23 +1,28 @@
 'use client'
 
+import { ScrollView } from '@/app/components/ui/scroll-view'
 import { TextArea } from '@/app/components/ui/text-area'
+import { WindowLayout } from '@/app/components/window/window-layout'
+import {
+  SidebarMessage,
+  SidebarRow,
+  SidebarSection,
+  WindowSidebar,
+} from '@/app/components/window/window-sidebar'
 import { author } from '@/app/data/author'
 import {
-  IconChevronDown,
-  IconCirclePlus,
+  IconArrowUp,
+  IconBrandGithub,
+  IconBrandLinkedin,
   IconEdit,
-  IconMail,
-  IconMicrophone,
-  IconMoodSmile,
-  IconSend2,
-  IconVideo,
 } from '@tabler/icons-react'
 import { Button, Input } from 'glisse'
-import { type KeyboardEvent, useEffect, useRef } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { Avatar } from './avatar'
-import { Sidebar } from './sidebar'
+import { Conversation } from './conversation'
 import { useDraft } from './use-draft'
-import { welcomeMessages } from './welcome'
+
+const searchableText = `${author.name} ${author.email} portfolio`.toLowerCase()
 
 const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
   if (event.key !== 'Enter' || event.shiftKey) return
@@ -29,163 +34,112 @@ const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
 /** Writes an email to the author, opened in the visitor's mail app. */
 export function Messages() {
   const subjectRef = useRef<HTMLInputElement>(null)
-  const {
-    body,
-    canSend,
-    clear,
-    isSending,
-    preview,
-    send,
-    setBody,
-    setSubject,
-    subject,
-  } = useDraft()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [query, setQuery] = useState('')
+  const draft = useDraft()
+  const { body, canSend, isSending, send, setBody, setSubject, subject } = draft
 
   const focusSubject = () => subjectRef.current?.focus({ preventScroll: true })
 
-  const composeMessage = () => {
-    clear()
-    focusSubject()
-  }
+  useEffect(focusSubject, [])
 
+  // The draft stays in sight above the form while it grows.
   useEffect(() => {
-    subjectRef.current?.focus({ preventScroll: true })
-  }, [])
+    const scroller = scrollRef.current
+    if (scroller && body) scroller.scrollTop = scroller.scrollHeight
+  }, [body])
 
   return (
-    <div className="flex h-full w-full overflow-hidden rounded-[inherit] bg-white text-[13px] text-gray-800 select-none dark:bg-[#1e1e1e] dark:text-white">
-      <Sidebar
-        onCompose={composeMessage}
-        onSelect={focusSubject}
-        preview={preview}
-      />
-
-      <main className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-[68px] shrink-0 items-center justify-between border-b border-[#e5e5e5] bg-white px-6 select-none dark:border-white/10 dark:bg-[#1e1e1e]">
-          <Button
-            aria-label="New Message"
-            icon={<IconEdit aria-hidden stroke={1.8} />}
-            onClick={composeMessage}
-            size="md"
-            title="New Message"
-          />
-
-          <div className="flex flex-col items-center py-1">
-            <Avatar
-              className="border border-black/5 bg-[#d9efff] shadow-sm dark:border-white/10"
-              size={34}
-            />
-            <span className="mt-1 flex items-center gap-0.5 rounded-full bg-black/[0.05] px-2 py-0.5 text-[10px] font-medium text-gray-700 dark:bg-white/[0.05] dark:text-gray-300">
-              {author.name}
-              <IconChevronDown
-                aria-hidden
-                className="text-gray-400 dark:text-gray-500"
-                size={10}
-              />
-            </span>
-          </div>
-
-          <Button
-            aria-label="FaceTime video call unavailable"
-            disabled
-            icon={<IconVideo aria-hidden stroke={1.8} />}
-            size="md"
-            title="FaceTime unavailable"
-          />
-        </header>
-
-        <div
-          aria-label={`Conversation with ${author.name}`}
-          className="flex-1 scrollbar-none space-y-4 overflow-y-auto px-6 py-4 select-text"
-          role="log"
+    <WindowLayout
+      sidebar={
+        <WindowSidebar
+          label="Conversations"
+          search={{ label: 'Search conversations', onChange: setQuery, query }}
         >
-          <div className="mb-1 flex justify-center">
-            <span className="rounded-full bg-black/[0.04] px-2.5 py-1 text-[10px] font-medium text-gray-400 dark:bg-white/[0.05]">
-              Portfolio contact
-            </span>
-          </div>
-
-          {welcomeMessages.map((message) => (
-            <div className="flex items-start" key={message}>
-              <p className="max-w-[72%] rounded-2xl rounded-bl-xs bg-[#e9e9eb] px-3.5 py-2 text-[12.3px] leading-relaxed text-black dark:bg-[#3a3a3c] dark:text-white">
-                {message}
-              </p>
-            </div>
-          ))}
-
-          {body.trim() && (
-            <div className="flex flex-col items-end">
-              <p className="max-w-[72%] rounded-2xl rounded-br-xs bg-[#007aff] px-3.5 py-2 text-[12.3px] leading-relaxed whitespace-pre-wrap text-white">
-                {body}
-              </p>
-              <span className="mt-1 mr-1 text-[9px] text-gray-400">Draft</span>
-            </div>
+          {searchableText.includes(query.trim().toLowerCase()) ? (
+            <SidebarSection>
+              <SidebarRow
+                detail={draft.preview}
+                icon={<Avatar size={34} />}
+                isActive
+                label={author.name}
+                onSelect={focusSubject}
+              />
+            </SidebarSection>
+          ) : (
+            <SidebarMessage>No conversations found</SidebarMessage>
           )}
-        </div>
+          <SidebarSection title="Elsewhere">
+            <SidebarRow
+              href={author.linkedin}
+              icon={<IconBrandLinkedin aria-hidden stroke={1.8} />}
+              label="LinkedIn"
+            />
+            <SidebarRow
+              href={author.github}
+              icon={<IconBrandGithub aria-hidden stroke={1.8} />}
+              label="GitHub"
+            />
+          </SidebarSection>
+        </WindowSidebar>
+      }
+      toolbar={[
+        'spacer',
+        [
+          {
+            icon: <IconEdit aria-hidden stroke={1.8} />,
+            label: 'New Message',
+            onSelect: () => {
+              draft.clear()
+              focusSubject()
+            },
+          },
+        ],
+      ]}
+    >
+      <ScrollView className="px-5 pb-[116px]" ref={scrollRef}>
+        <Conversation body={body} />
+      </ScrollView>
 
+      {/* It floats over the conversation, which softens behind it. */}
+      <div className="from-background pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-60% to-transparent px-3 pt-8 pb-3">
         <form
-          className="shrink-0 border-t border-[#e5e5e5] bg-white px-4 py-2.5 dark:border-white/10 dark:bg-[#1e1e1e]"
+          className="pointer-events-auto grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2"
           onSubmit={send}
         >
           <Input
             aria-label="Email subject"
-            className="mb-2 max-w-none!"
+            className="col-span-2 w-full! max-w-none!"
             disabled={isSending}
-            icon={<IconMail aria-hidden />}
             onValueChange={setSubject}
-            placeholder="Subject: what would you like to discuss?"
+            placeholder="Subject"
             ref={subjectRef}
             required
-            size="md"
             type="text"
             value={subject}
           />
-
-          <div className="flex items-end gap-2">
-            <Button
-              aria-label="Add attachment"
-              icon={<IconCirclePlus aria-hidden stroke={1.8} />}
-              size="md"
-              title="Add attachment"
-            />
-            <TextArea
-              aria-label="Email message body"
-              className="min-h-8 flex-1"
-              disabled={isSending}
-              onChange={(event) => setBody(event.target.value)}
-              onKeyDown={submitOnEnter}
-              placeholder="iMessage"
-              required
-              rows={1}
-              trailing={
-                <IconMicrophone
-                  aria-hidden
-                  className="ml-2 shrink-0 text-(--lg-placeholder)"
-                  size={15}
-                  stroke={1.8}
-                />
-              }
-              value={body}
-            />
-            <Button
-              aria-label="Choose emoji"
-              icon={<IconMoodSmile aria-hidden stroke={1.8} />}
-              size="md"
-              title="Choose emoji"
-            />
-            <Button
-              aria-label="Send email"
-              disabled={!canSend}
-              icon={<IconSend2 aria-hidden stroke={2.2} />}
-              loading={isSending}
-              size="md"
-              title={isSending ? 'Opening mail app' : 'Send email'}
-              type="submit"
-              variant="filled"
-            />
-          </div>
+          <TextArea
+            aria-label="Email message body"
+            className="min-h-9"
+            disabled={isSending}
+            onChange={(event) => setBody(event.target.value)}
+            onKeyDown={submitOnEnter}
+            placeholder="Message"
+            required
+            rows={1}
+            value={body}
+          />
+          <Button
+            aria-label="Send email"
+            disabled={!canSend}
+            icon={<IconArrowUp aria-hidden stroke={2.4} />}
+            loading={isSending}
+            title={isSending ? 'Opening mail app' : 'Send email'}
+            type="submit"
+            variant="filled"
+          />
         </form>
-      </main>
-    </div>
+      </div>
+    </WindowLayout>
   )
 }

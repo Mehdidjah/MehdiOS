@@ -1,29 +1,31 @@
-import { TextArea } from '@/app/components/ui/text-area'
-import { IconTrash, IconX } from '@tabler/icons-react'
-import { Button, Glass, Input, type InputProps } from 'glisse'
-import { type FormEvent, type Ref, useEffect, useRef } from 'react'
+import { Button } from 'glisse'
+import type { ReactNode } from 'react'
 import type { Contact, ContactDetails } from './contact'
 import { contactFields, readContactForm } from './contact-fields'
 
-const labelClass = 'px-3 text-[11px] font-semibold text-(--lg-muted)'
+const inputClass =
+  'phone:h-[52px] h-9 w-full min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-secondary'
 
-function ContactField({
-  label,
-  ...props
-}: InputProps & {
-  label: string
-  name: keyof ContactDetails
-  ref?: Ref<HTMLInputElement>
-}) {
+function FieldGroup({ children }: { children: ReactNode }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1">
-      <span className={labelClass}>{label}</span>
-      <Input size="md" type="text" {...props} />
+    <div className="phone:mb-4 phone:rounded-[22px] *:not-last:border-separator mb-3 overflow-hidden rounded-[14px] bg-(--lg-within) *:not-last:border-b">
+      {children}
+    </div>
+  )
+}
+
+function Field({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <label
+      aria-label={label}
+      className="phone:mx-4 text-body mx-3.5 flex items-center"
+    >
+      {children}
     </label>
   )
 }
 
-/** Covers the window to edit `contact`, or to add one when there is none. */
+/** Edits `contact`, or adds one when there is none. It sits on glass. */
 export function ContactForm({
   contact,
   onClose,
@@ -35,99 +37,81 @@ export function ContactForm({
   onDelete: () => void
   onSave: (details: ContactDetails) => void
 }) {
-  const firstFieldRef = useRef<HTMLInputElement>(null)
-  const title = contact ? 'Edit Contact' : 'New Contact'
-
-  useEffect(() => {
-    firstFieldRef.current?.focus({ preventScroll: true })
-  }, [])
-
-  const saveContact = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-
-    const details = readContactForm(event.currentTarget)
-    if (details) onSave(details)
-  }
-
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-      <Glass
-        className="flex max-h-full w-[380px] rounded-[26px] text-(--lg-foreground)"
-        variant="regular"
-      >
-        <form
-          aria-label={title}
-          className="flex min-h-0 w-full flex-col gap-4 p-5"
-          onSubmit={saveContact}
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-extrabold">{title}</h2>
-            <Button
-              aria-label="Close contact editor"
-              icon={<IconX aria-hidden stroke={1.8} />}
-              onClick={onClose}
-              size="sm"
+    // A new key fills the form in again for another contact.
+    <form
+      key={contact?.id ?? 'new'}
+      onSubmit={(event) => {
+        event.preventDefault()
+        const details = readContactForm(event.currentTarget)
+        if (details) onSave(details)
+      }}
+    >
+      <FieldGroup>
+        <Field label="First name">
+          <input
+            autoComplete="off"
+            className={inputClass}
+            defaultValue={contact?.firstName}
+            name="firstName"
+            placeholder="First name"
+            required
+            type="text"
+          />
+        </Field>
+        <Field label="Last name">
+          <input
+            autoComplete="off"
+            className={inputClass}
+            defaultValue={contact?.lastName}
+            name="lastName"
+            placeholder="Last name"
+            required
+            type="text"
+          />
+        </Field>
+      </FieldGroup>
+      <FieldGroup>
+        {contactFields.map(({ label, name, placeholder, type }) => (
+          <Field key={name} label={label}>
+            <span aria-hidden className="phone:w-[88px] w-[72px] shrink-0">
+              {label}
+            </span>
+            <input
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              className={inputClass}
+              defaultValue={contact?.[name]}
+              name={name}
+              placeholder={placeholder}
+              type={type}
             />
-          </div>
-
-          <div className="-mx-1 flex min-h-0 flex-1 scrollbar-none flex-col gap-3.5 overflow-y-auto px-1 py-0.5">
-            <div className="grid grid-cols-2 gap-3">
-              <ContactField
-                defaultValue={contact?.firstName}
-                label="First Name"
-                name="firstName"
-                placeholder="First"
-                ref={firstFieldRef}
-                required
-              />
-              <ContactField
-                defaultValue={contact?.lastName}
-                label="Last Name"
-                name="lastName"
-                placeholder="Last"
-                required
-              />
-            </div>
-            {contactFields.map((field) => (
-              <ContactField
-                {...field}
-                defaultValue={contact?.[field.name]}
-                key={field.name}
-              />
-            ))}
-            <label className="flex flex-col gap-1">
-              <span className={labelClass}>Notes</span>
-              <TextArea
-                className="h-20 [&>textarea]:h-full"
-                defaultValue={contact?.notes}
-                name="notes"
-                placeholder="Notes about this contact..."
-              />
-            </label>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 pt-1">
-            {contact && (
-              <Button
-                destructive
-                icon={<IconTrash aria-hidden stroke={1.8} />}
-                onClick={onDelete}
-                size="md"
-              >
-                Delete
-              </Button>
-            )}
-            <div className="ml-auto flex items-center gap-2">
-              <Button onClick={onClose} size="md">
-                Cancel
-              </Button>
-              <Button size="md" type="submit" variant="filled">
-                Save
-              </Button>
-            </div>
-          </div>
-        </form>
-      </Glass>
-    </div>
+          </Field>
+        ))}
+      </FieldGroup>
+      <FieldGroup>
+        <Field label="Notes">
+          <textarea
+            className={`${inputClass} phone:min-h-[76px] phone:py-3.5 field-sizing-content h-auto! min-h-[58px] resize-none py-2.5 leading-normal`}
+            defaultValue={contact?.notes}
+            name="notes"
+            placeholder="Notes"
+            rows={2}
+          />
+        </Field>
+      </FieldGroup>
+      <div className="phone:gap-3 grid auto-cols-fr grid-flow-col gap-2">
+        {contact && (
+          <Button destructive onClick={onDelete}>
+            Delete
+          </Button>
+        )}
+        <Button onClick={onClose}>Cancel</Button>
+        <Button type="submit" variant="filled">
+          Save
+        </Button>
+      </div>
+    </form>
   )
 }

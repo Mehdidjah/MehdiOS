@@ -31,7 +31,7 @@ export const authorContact: Contact = {
   email: author.email,
   linkedin: author.linkedin,
   github: `${author.github}?tab=repositories`,
-  leetcode: '#',
+  leetcode: '',
   notes: `${ABOUT_ME} ${PERSONAL_NOTE}`,
 }
 

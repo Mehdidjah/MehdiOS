@@ -1,11 +1,12 @@
+import { getReadableUrl } from '@/app/utils/urls'
 import {
   IconBrandGithub,
   IconBrandLeetcode,
   IconBrandLinkedin,
-  IconMail,
+  IconMailFilled,
   type TablerIcon,
 } from '@tabler/icons-react'
-import { type Contact, getFullName, getGreetingLink } from './contact'
+import { type Contact, getGreetingLink } from './contact'
 
 const newTabProps = { rel: 'noopener noreferrer', target: '_blank' }
 
@@ -13,50 +14,37 @@ export const getLinkProps = (href: string) =>
   href.startsWith('mailto:') ? { href } : { href, ...newTabProps }
 
 interface ContactLink {
-  label: string
+  title: string
   text: string
   href: string
   icon: TablerIcon
-  title: string
-  description: string
 }
 
 /** Every way to reach a contact that has been filled in. */
-export const getContactLinks = (contact: Contact): ContactLink[] => {
-  const name = getFullName(contact)
-
-  return [
+export const getContactLinks = (contact: Contact): ContactLink[] =>
+  [
     {
-      label: 'home',
+      title: 'Mail',
       text: contact.email,
       href: getGreetingLink(contact),
-      icon: IconMail,
-      title: 'Mail',
-      description: `Email ${name}`,
+      icon: IconMailFilled,
     },
     {
-      label: 'work',
-      text: 'LinkedIn',
+      title: 'LinkedIn',
+      text: getReadableUrl(contact.linkedin),
       href: contact.linkedin,
       icon: IconBrandLinkedin,
-      title: 'LinkedIn',
-      description: `Open ${name} on LinkedIn`,
     },
     {
-      label: 'work',
-      text: 'GitHub',
+      title: 'GitHub',
+      text: getReadableUrl(contact.github),
       href: contact.github,
       icon: IconBrandGithub,
-      title: 'GitHub',
-      description: `Open ${name} on GitHub`,
     },
     {
-      label: 'profile',
-      text: 'LeetCode',
+      title: 'LeetCode',
+      text: getReadableUrl(contact.leetcode),
       href: contact.leetcode,
       icon: IconBrandLeetcode,
-      title: 'LeetCode',
-      description: 'Open LeetCode profile',
     },
   ].filter(({ href }) => href)
-}
