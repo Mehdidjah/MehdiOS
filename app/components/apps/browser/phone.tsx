@@ -29,10 +29,14 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { Button, Input, Menu, type MenuEntry } from 'glisse'
-import { type FormEvent, useRef, useState } from 'react'
-import { PageFrame } from './page-frame'
-import { SearchResults } from './search-results'
-import { StartPage } from './start-page'
+import { type CSSProperties, type FormEvent, useRef, useState } from 'react'
+import { TabContent } from './tab-content'
+
+/** The status bar over the page, and the address field over the end of it. */
+const barSizes = {
+  '--bar': 'var(--ios-top)',
+  '--foot': 'calc(var(--ios-bottom) + 66px)',
+} as CSSProperties
 
 /** Safari with its address field at the bottom, in reach of the thumb. */
 export function PhoneBrowser() {
@@ -43,8 +47,6 @@ export function PhoneBrowser() {
   const [areTabsShown, setAreTabsShown] = useState(false)
 
   const url = getTabUrl(activeTab)
-  const searchQuery = getSearchQuery(url)
-  const loadKey = `${activeTab.id}:${activeTab.loadId}`
 
   const goBack = () =>
     dispatch(activeTab.historyIndex > 0 ? moveInHistory(-1) : showStartPage())
@@ -61,15 +63,12 @@ export function PhoneBrowser() {
   })
 
   return (
-    <div className="absolute inset-0 flex flex-col bg-[#1a1a1e] pt-(--ios-top) pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-white">
-      <div className="min-h-0 flex-1 overflow-hidden" inert={areTabsShown}>
-        {searchQuery ? (
-          <SearchResults key={loadKey} query={searchQuery} />
-        ) : url ? (
-          <PageFrame key={loadKey} title={activeTab.title} url={url} />
-        ) : (
-          <StartPage />
-        )}
+    <div
+      className="absolute inset-0 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
+      style={barSizes}
+    >
+      <div className="flex h-full flex-col" inert={areTabsShown}>
+        <TabContent tab={activeTab} />
       </div>
 
       <AddressBar
@@ -126,7 +125,7 @@ function AddressBar({
 
   return (
     <form
-      className="group/bar flex items-center gap-2.5 px-4 pt-2.5 pb-(--ios-bottom)"
+      className="group/bar absolute inset-x-0 bottom-0 flex items-center gap-2.5 pr-[calc(--spacing(4)+env(safe-area-inset-right))] pb-(--ios-bottom) pl-[calc(--spacing(4)+env(safe-area-inset-left))]"
       inert={isInert}
       onSubmit={submitAddress}
     >
@@ -251,10 +250,10 @@ function TabOverview({
   return (
     <div
       aria-label="Tabs"
-      className="animate-fade-in absolute inset-0 flex flex-col bg-[#101012] pt-(--ios-top) pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
+      className="animate-fade-in bg-background absolute inset-0 flex flex-col pt-(--ios-top) pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]"
       role="region"
     >
-      <h1 className="px-4 pt-2 pb-3 text-center text-[17px] font-semibold">
+      <h1 className="text-body px-4 pt-2 pb-3 text-center font-semibold">
         {tabs.length === 1 ? '1 Tab' : `${tabs.length} Tabs`}
       </h1>
       <ul className="grid min-h-0 flex-1 scrollbar-none auto-rows-min grid-cols-2 gap-4 overflow-y-auto overscroll-contain px-4 py-1.5 landscape:grid-cols-4">
@@ -265,20 +264,20 @@ function TabOverview({
             <li className="relative" key={tab.id}>
               <button
                 aria-current={tab.id === activeId}
-                className="flex aspect-[4/5] w-full flex-col justify-end rounded-[22px] bg-[#2c2c30] p-3.5 text-left outline-offset-2 transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-white aria-[current=true]:outline-3 aria-[current=true]:outline-[#4da3ff] motion-safe:active:scale-[0.97]"
+                className="bg-cell focus-visible:outline-tint aria-[current=true]:outline-tint flex aspect-[4/5] w-full flex-col justify-end rounded-[22px] p-3.5 text-left outline-offset-2 transition-[scale] duration-150 ease-out focus-visible:outline-2 aria-[current=true]:outline-3 motion-safe:active:scale-[0.97]"
                 onClick={() => {
                   dispatch(focusTab(tab.id))
                   onClose()
                 }}
                 type="button"
               >
-                <span className="flex flex-1 items-center justify-center text-[44px] font-semibold text-white/30">
+                <span className="text-tertiary flex flex-1 items-center justify-center text-[44px] font-semibold">
                   {tab.title.charAt(0).toUpperCase()}
                 </span>
-                <span className="truncate text-[15px] font-semibold">
+                <span className="text-subhead truncate font-semibold">
                   {tab.title}
                 </span>
-                <span className="truncate text-[13px] text-white/65">
+                <span className="text-caption text-secondary truncate">
                   {getSearchQuery(address)
                     ? 'Search'
                     : address
@@ -289,11 +288,11 @@ function TabOverview({
               {tabs.length > 1 && (
                 <button
                   aria-label={`Close ${tab.title}`}
-                  className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
+                  className="focus-visible:outline-tint absolute top-0 right-0 flex size-11 items-center justify-center rounded-full focus-visible:outline-2"
                   onClick={() => dispatch(removeTab(tab.id))}
                   type="button"
                 >
-                  <span className="flex size-7 items-center justify-center rounded-full bg-white/20">
+                  <span className="bg-pressed flex size-7 items-center justify-center rounded-full">
                     <IconX aria-hidden className="size-4" stroke={2.4} />
                   </span>
                 </button>

@@ -40,7 +40,6 @@ const apps: Record<string, PhoneApp> = {
   },
   chrome: {
     name: 'Safari',
-    isDark: true,
     content: lazyApp(() =>
       import('../apps/browser/phone').then((app) => app.PhoneBrowser)
     ),

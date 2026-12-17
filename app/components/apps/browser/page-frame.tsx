@@ -38,14 +38,17 @@ export function PageFrame({ title, url }: { title: string; url: string }) {
   }, [dispatch])
 
   return (
-    <iframe
-      allowFullScreen
-      className="block h-full w-full border-0 bg-white"
-      ref={frameRef}
-      referrerPolicy="no-referrer"
-      sandbox="allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-modals"
-      src={src}
-      title={title}
-    />
+    // The page scrolls on its own, so it can't pass below the bars.
+    <div className="phone:pb-(--foot) min-h-0 flex-1 pt-(--bar)">
+      <iframe
+        allowFullScreen
+        className="block size-full border-0 bg-white"
+        ref={frameRef}
+        referrerPolicy="no-referrer"
+        sandbox="allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox allow-modals"
+        src={src}
+        title={title}
+      />
+    </div>
   )
 }

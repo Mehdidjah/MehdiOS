@@ -9,6 +9,10 @@ export const getHostname = (url: string) => {
   }
 }
 
+/** A URL without the parts that nobody reads. */
+export const getReadableUrl = (url: string) =>
+  url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/?(\?.*)?$/, '')
+
 const isUrl = (text: string) => {
   try {
     return Boolean(new URL(text))
