@@ -1,10 +1,10 @@
-import { TitledScreen } from '@/app/components/phone/ui/titled-screen'
-import { TypingMaster } from '.'
+import { Screen } from '@/app/components/phone/ui/screen'
+import { TypingRounds } from '.'
 
 export function PhoneTypingMaster() {
   return (
-    <TitledScreen title="Typing Master">
-      <TypingMaster />
-    </TitledScreen>
+    <Screen title="Typing Master">
+      <TypingRounds />
+    </Screen>
   )
 }

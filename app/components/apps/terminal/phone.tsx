@@ -1,10 +1,10 @@
-import { TitledScreen } from '@/app/components/phone/ui/titled-screen'
-import { Terminal } from '.'
+import { Screen } from '@/app/components/phone/ui/screen'
+import { TerminalSession } from '.'
 
 export function PhoneTerminal() {
   return (
-    <TitledScreen title="Terminal">
-      <Terminal />
-    </TitledScreen>
+    <Screen className="flex min-h-full flex-col" title="Terminal">
+      <TerminalSession />
+    </Screen>
   )
 }

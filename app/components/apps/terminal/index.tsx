@@ -1,13 +1,16 @@
 'use client'
 
+import { ScrollView } from '@/app/components/ui/scroll-view'
+import { WindowLayout } from '@/app/components/window/window-layout'
 import { runNode, runPrompt, type TerminalMode } from '@/app/features/terminal'
 import { commandsHelp } from '@/app/features/terminal/terminal-commands'
 import { closeWindow, openWindow, selectItems } from '@/app/features/windows'
 import { useDispatch, useSelector } from '@/app/store'
 import { runJavaScript } from '@/app/utils/run-javascript'
-import { IconBrandNodejs, IconTerminal } from '@tabler/icons-react'
+import { IconBrandNodejs, IconChevronRight } from '@tabler/icons-react'
 import {
   type FormEvent,
+  Fragment,
   type KeyboardEvent,
   useEffect,
   useRef,
@@ -23,18 +26,17 @@ const plainTyping = {
 }
 
 const commandLineClass =
-  'w-full resize-none overflow-hidden whitespace-pre phone:whitespace-pre-wrap phone:wrap-anywhere border-none bg-transparent font-mono leading-normal outline-hidden'
+  'w-full resize-none overflow-hidden whitespace-pre phone:whitespace-pre-wrap phone:wrap-anywhere border-none bg-transparent outline-hidden'
 
 function PromptLabel({ mode }: { mode: TerminalMode }) {
+  const isNode = mode === 'node'
+  const Icon = isNode ? IconBrandNodejs : IconChevronRight
+
   return (
-    <h2 className="flex shrink-0 items-center gap-2">
-      <span>{mode === 'node' ? 'console' : 'desktop'}</span>
-      {mode === 'node' ? (
-        <IconBrandNodejs className="size-5 text-green-500" stroke={1.5} />
-      ) : (
-        <IconTerminal stroke={2} />
-      )}
-    </h2>
+    <span className="flex shrink-0 items-center gap-1 text-green-800 dark:text-green-400">
+      {isNode ? 'console' : 'desktop'}
+      <Icon aria-hidden className="size-[1.2em]" stroke={2} />
+    </span>
   )
 }
 
@@ -43,12 +45,12 @@ function CommandOutput({ command }: { command: string }) {
   const folders = useSelector(selectItems)
 
   if (command === 'pwd') {
-    return <p className="font-medium text-green-500">/desktop</p>
+    return <p>/desktop</p>
   }
 
   if (command === 'ls') {
     return (
-      <ul className="font-medium text-green-500">
+      <ul>
         {folders
           .filter(({ type }) => type === 'folder')
           .map(({ name }) => (
@@ -60,25 +62,24 @@ function CommandOutput({ command }: { command: string }) {
 
   if (command === 'help') {
     return (
-      <ul className="font-medium text-green-500">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5">
         {commandsHelp.map(({ action, command: name }) => (
-          <li key={name}>
-            {name} -{' '}
-            <span className="text-light-text dark:text-dark-text">
-              {action}
-            </span>
-          </li>
+          <Fragment key={name}>
+            <dt className="text-tint">{name}</dt>
+            <dd className="text-secondary">{action}</dd>
+          </Fragment>
         ))}
-      </ul>
+      </dl>
     )
   }
 
   return null
 }
 
-export function Terminal() {
+/** The commands typed so far, and the line to type the next one on. */
+export function TerminalSession() {
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const promptRef = useRef<HTMLDivElement>(null)
   const dispatch = useDispatch()
   const [prompt, setPrompt] = useState('')
   const { history, mode } = useSelector((state) => state.terminal)
@@ -88,8 +89,7 @@ export function Terminal() {
   }, [mode])
 
   useEffect(() => {
-    const element = scrollRef.current
-    element?.scrollTo({ top: element.scrollHeight, behavior: 'smooth' })
+    promptRef.current?.scrollIntoView({ block: 'nearest' })
   }, [history, mode])
 
   const submitCommand = (event: FormEvent<HTMLFormElement>) => {
@@ -132,10 +132,14 @@ export function Terminal() {
 
   return (
     <div
-      className="phone:h-full max-h-full overflow-y-auto p-4"
+      className="phone:text-subhead text-body flex-1 space-y-2 font-mono leading-normal select-text"
       onClick={focusPrompt}
-      ref={scrollRef}
     >
+      {history.length === 0 && (
+        <p className="text-secondary">
+          Type “help” to see what you can do here.
+        </p>
+      )}
       {history.map((entry) => (
         <div key={entry.id}>
           <div
@@ -148,25 +152,22 @@ export function Terminal() {
             <CommandOutput command={entry.command} />
           )}
           {entry.console && (
-            <p className="whitespace-pre-line text-green-500">
+            <p className="whitespace-pre-line text-green-800 dark:text-green-400">
               {entry.console}
             </p>
           )}
           {entry.result && (
-            <p className="font-mono whitespace-pre-wrap text-sky-500">
-              {entry.result}
-            </p>
+            <p className="text-tint whitespace-pre-wrap">{entry.result}</p>
           )}
           {entry.error && (
-            <p
-              className={`text-red-500 ${entry.mode === 'directory' ? 'font-medium' : ''}`}
-            >
-              {entry.error}
-            </p>
+            <p className="text-red-600 dark:text-red-400">{entry.error}</p>
           )}
         </div>
       ))}
-      <div className={mode === 'directory' ? 'flex gap-2' : ''}>
+      <div
+        className={`scroll-mb-8 ${mode === 'directory' ? 'flex gap-2' : ''}`}
+        ref={promptRef}
+      >
         <PromptLabel mode={mode} />
         {mode === 'directory' ? (
           <form className="w-full" onSubmit={submitCommand}>
@@ -194,5 +195,15 @@ export function Terminal() {
         )}
       </div>
     </div>
+  )
+}
+
+export function Terminal() {
+  return (
+    <WindowLayout>
+      <ScrollView className="flex flex-col px-5 pb-5">
+        <TerminalSession />
+      </ScrollView>
+    </WindowLayout>
   )
 }
