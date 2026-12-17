@@ -1,7 +1,7 @@
 'use client'
 
 import { AppIcon } from '@/app/components/phone/app-icon'
-import { List, Row } from '@/app/components/phone/ui/list'
+import { List, Row } from '@/app/components/ui/list'
 import { NavStack } from '@/app/components/phone/ui/nav-stack'
 import { Screen } from '@/app/components/phone/ui/screen'
 import { type Project, projects } from '@/app/data/projects'
@@ -50,7 +50,7 @@ function ProjectPicture({
   sizes: string
 }) {
   return (
-    <span className="relative block aspect-[16/10] w-full overflow-hidden bg-(--ios-pressed)">
+    <span className="bg-pressed relative block aspect-[16/10] w-full overflow-hidden">
       <Image
         alt=""
         className="object-cover object-top outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
@@ -70,7 +70,7 @@ function ProjectCards({ onSelect }: { onSelect: (project: Project) => void }) {
         {projects.map((project) => (
           <li key={project.id}>
             <button
-              className="block w-full overflow-hidden rounded-[26px] bg-(--ios-cell) text-left outline-offset-2 transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-(--ios-tint) motion-safe:active:scale-[0.98]"
+              className="bg-cell focus-visible:outline-tint block w-full overflow-hidden rounded-[26px] text-left outline-offset-2 transition-[scale] duration-150 ease-out focus-visible:outline-2 motion-safe:active:scale-[0.98]"
               onClick={() => onSelect(project)}
               type="button"
             >
@@ -79,10 +79,10 @@ function ProjectCards({ onSelect }: { onSelect: (project: Project) => void }) {
                 sizes="(max-width: 480px) 92vw, 440px"
               />
               <span className="block px-4 pt-3 pb-4">
-                <span className="block truncate text-[20px] leading-6 font-semibold">
+                <span className="text-headline block truncate leading-6 font-semibold">
                   {project.title}
                 </span>
-                <span className="mt-1 line-clamp-2 text-[15px] leading-5 text-(--ios-secondary)">
+                <span className="text-subhead text-secondary mt-1 line-clamp-2 leading-5">
                   {project.description}
                 </span>
               </span>
@@ -112,7 +112,7 @@ function ProjectDetails({ project }: { project: Project }) {
         />
       </div>
       <h1 className="pt-5 text-[28px] leading-[34px] font-bold">{title}</h1>
-      <p className="pt-2 pb-7 text-[17px] leading-6 text-(--ios-secondary) select-text">
+      <p className="text-body text-secondary pt-2 pb-7 leading-6 select-text">
         {description}
       </p>
       <List>
@@ -133,7 +133,7 @@ function ProjectDetails({ project }: { project: Project }) {
           leading={
             <IconWorld
               aria-hidden
-              className="size-[30px] text-(--ios-tint)"
+              className="text-tint size-[30px]"
               stroke={1.6}
             />
           }

@@ -2,8 +2,8 @@ import { projects } from '@/app/data/projects'
 import type { Folder } from '@/app/features/windows/folders'
 import { iconSrc } from '@/app/utils/icons'
 import { getHostname } from '@/app/utils/urls'
+import { IconFolder, IconTrash, type TablerIcon } from '@tabler/icons-react'
 import type { StaticImageData } from 'next/image'
-import type { FinderIconName } from './icons'
 
 export type FinderLocationId = 'projects' | 'trash'
 
@@ -24,23 +24,20 @@ export interface FinderItem {
 export const locations: {
   id: FinderLocationId
   label: string
-  icon: FinderIconName
-  iconClass: string
+  icon: TablerIcon
   /** Heading of the list view column that shows `FinderItem.detail`. */
   detailLabel: string
 }[] = [
   {
     id: 'projects',
     label: 'Projects',
-    icon: 'recents',
-    iconClass: 'text-gray-500 dark:text-gray-400',
+    icon: IconFolder,
     detailLabel: 'Location',
   },
   {
     id: 'trash',
     label: 'Trash',
-    icon: 'downloads',
-    iconClass: 'text-blue-500',
+    icon: IconTrash,
     detailLabel: 'Source',
   },
 ]
