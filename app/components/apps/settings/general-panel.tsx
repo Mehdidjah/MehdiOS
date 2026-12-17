@@ -1,44 +1,33 @@
+import { List, Row, RowValue } from '@/app/components/ui/list'
 import { author } from '@/app/data/author'
+import { projects } from '@/app/data/projects'
 import { useSelector } from '@/app/store'
-import { settingsIconSrc } from '@/app/utils/icons'
 import { useTheme } from 'next-themes'
-import { SettingsGroup, SettingsPanel, SettingsRow } from './parts'
+import { themes } from './themes'
 import { isSameWallpaper, wallpapers } from './wallpapers'
 
 export function GeneralPanel() {
+  const { theme = 'system' } = useTheme()
   const wallpaper = useSelector((state) => state.settings.wallpaper)
-  const { resolvedTheme, theme } = useTheme()
-  const themeLabels: Record<string, string> = {
-    dark: 'Dark',
-    light: 'Light',
-    system: `Automatic (${resolvedTheme})`,
+
+  const values = {
+    Name: 'MehdiOS',
+    'Made by': author.name,
+    Projects: projects.length,
+    Appearance: themes.find(({ id }) => id === theme)?.label,
+    Wallpaper: wallpapers.find((option) => isSameWallpaper(option, wallpaper))
+      ?.name,
   }
-  const wallpaperName = wallpapers.find((option) =>
-    isSameWallpaper(option, wallpaper)
-  )?.name
 
   return (
-    <SettingsPanel
-      description="Manage the portfolio desktop, appearance, and active background."
-      iconSrc={settingsIconSrc.general}
-      title="General"
-    >
-      <SettingsGroup label="MehdiOS">
-        <SettingsRow label="Profile">{author.name}</SettingsRow>
-        <SettingsRow
-          description="Projects, applications, and content remain unchanged."
-          label="Portfolio"
-        >
-          Ready
-        </SettingsRow>
-      </SettingsGroup>
-
-      <SettingsGroup label="Personalization">
-        <SettingsRow label="Appearance">
-          {themeLabels[theme ?? 'system']}
-        </SettingsRow>
-        <SettingsRow label="Wallpaper">{wallpaperName}</SettingsRow>
-      </SettingsGroup>
-    </SettingsPanel>
+    <List footer="MehdiOS is a portfolio that looks like macOS on a computer and like iOS on a phone.">
+      {Object.entries(values).map(([label, value]) => (
+        <Row
+          key={label}
+          label={label}
+          trailing={<RowValue>{value}</RowValue>}
+        />
+      ))}
+    </List>
   )
 }

@@ -1,78 +1,53 @@
-import { useWallpaper } from '@/app/hooks/use-wallpaper'
-import { settingsIconSrc } from '@/app/utils/icons'
+import { List } from '@/app/components/ui/list'
+import { setBrightness } from '@/app/features/settings'
+import { useDispatch, useSelector } from '@/app/store'
+import { IconSun, IconSunFilled } from '@tabler/icons-react'
+import { Slider } from 'glisse'
 import { useTheme } from 'next-themes'
-import Image from 'next/image'
-import { SettingsGroup, SettingsPanel, SettingsRow } from './parts'
-
-const themes = [
-  {
-    id: 'light',
-    label: 'Light',
-    previewClass: 'border-black/10 bg-[#f2f2f4]',
-  },
-  { id: 'dark', label: 'Dark', previewClass: 'border-white/10 bg-[#1c1c1e]' },
-  {
-    id: 'system',
-    label: 'Auto',
-    previewClass:
-      'border-black/10 bg-gradient-to-r from-[#f2f2f4] from-50% to-[#1c1c1e] to-50% dark:border-white/10',
-  },
-]
+import { Choice } from './choice'
+import { themes } from './themes'
 
 export function AppearancePanel() {
-  const { resolvedTheme, setTheme, theme = 'system' } = useTheme()
+  const dispatch = useDispatch()
+  const { setTheme, theme = 'system' } = useTheme()
+  const brightness = useSelector((state) => state.settings.brightness)
 
   return (
-    <SettingsPanel
-      description="Customize MehdiOS visual style and desktop preview."
-      iconSrc={settingsIconSrc.appearance}
-      title="Appearance"
-    >
-      <SettingsGroup
-        className="grid grid-cols-3 gap-2 p-2"
-        label="Appearance Mode"
-      >
-        {themes.map(({ id, label, previewClass }) => (
-          <button
-            aria-pressed={theme === id}
-            className={`rounded-[7px] border p-1.5 text-center transition ${
-              theme === id
-                ? 'border-[#007aff] bg-[#007aff]/12 ring-1 ring-[#007aff]/25'
-                : 'border-black/7 hover:bg-black/4 dark:border-white/7 dark:hover:bg-white/5'
-            }`}
-            key={id}
-            onClick={() => setTheme(id)}
-            type="button"
-          >
-            <span
-              className={`mx-auto block aspect-[4/3] overflow-hidden rounded-[5px] border ${previewClass}`}
+    <>
+      <List header="Appearance">
+        <div className="phone:gap-2 phone:px-3 phone:py-4 grid grid-cols-3 gap-3 p-3.5">
+          {themes.map(({ id, label, previewClass }) => (
+            <button
+              aria-pressed={theme === id}
+              className="phone:rounded-[18px] phone:py-2 phone:text-subhead focus-visible:outline-tint flex flex-col items-center gap-2 rounded-[10px] outline-offset-4 focus-visible:outline-2 active:opacity-60"
+              key={id}
+              onClick={() => setTheme(id)}
+              type="button"
             >
-              <span className="mt-1.5 ml-1.5 block h-1 w-[65%] rounded-full bg-[#007aff]/80" />
-              <span className="mt-1 ml-1.5 block h-1 w-[45%] rounded-full bg-zinc-400/60" />
-            </span>
-            <span className="mt-1.5 block text-[11px] font-medium text-zinc-700 dark:text-white/75">
+              <span
+                className={`phone:aspect-[9/17] phone:w-[58px] phone:gap-1.5 phone:rounded-[14px] phone:px-2 phone:pt-4 ring-separator flex aspect-[16/10] w-full flex-col gap-1 rounded-[10px] px-2.5 pt-3 ring-1 ${previewClass}`}
+              >
+                <span className="h-1.5 w-[45%] rounded-full bg-[#007aff]" />
+                <span className="h-1.5 w-[70%] rounded-full bg-zinc-400/60" />
+                <span className="h-1.5 w-[58%] rounded-full bg-zinc-400/60" />
+              </span>
               {label}
-            </span>
-          </button>
-        ))}
-      </SettingsGroup>
-
-      <SettingsGroup label="Desktop">
-        <SettingsRow
-          description={`Preview using the active ${resolvedTheme} theme.`}
-          label="Current Wallpaper"
-        >
-          <div className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-md border border-black/10 bg-zinc-200 dark:border-white/10 dark:bg-zinc-900">
-            <Image
-              alt="Current MehdiOS wallpaper"
-              className="object-cover object-center"
-              fill
-              sizes="96px"
-              src={useWallpaper()}
-            />
-          </div>
-        </SettingsRow>
-      </SettingsGroup>
-    </SettingsPanel>
+              <Choice isSelected={theme === id} />
+            </button>
+          ))}
+        </div>
+      </List>
+      <List header="Brightness">
+        <div className="phone:min-h-[56px] phone:px-4 phone:[&_svg]:size-6 text-secondary flex min-h-11 items-center gap-3 px-3.5 [&_svg]:size-[18px] [&_svg]:shrink-0">
+          <IconSun aria-hidden />
+          <Slider
+            aria-label="Brightness"
+            onValueChange={(value) => dispatch(setBrightness(value))}
+            value={brightness}
+          />
+          <IconSunFilled aria-hidden />
+        </div>
+      </List>
+    </>
   )
 }
