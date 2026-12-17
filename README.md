@@ -13,6 +13,7 @@ A macOS-inspired portfolio desktop built with Next.js, React, TypeScript, and Ta
 
 - Lock screen with animated transition into the desktop
 - Desktop icons with drag support and context menus
+- Windows that move, resize, minimize, tile and fill the screen, with a liquid-glass sidebar and toolbar
 - macOS-style dock with magnification and liquid-glass styling
 - Top bar with menus, weather, clock, and control center
 - Theme-aware wallpaper support and settings
@@ -117,7 +118,7 @@ MehdiOS/
 │   │   ├── phone/             # The iPhone: home screen, app switcher, Control Center
 │   │   ├── top-bar/           # Menu bar and Control Center
 │   │   ├── ui/                # Shared interface parts
-│   │   └── window/            # Window frame, controls and motion
+│   │   └── window/            # Window frame, layout, toolbar, sidebar and motion
 │   ├── data/                  # Author details and projects
 │   ├── features/              # Redux slices
 │   ├── hooks/                 # Shared hooks
@@ -146,7 +147,18 @@ Update your name, photo, email and links in `app/data/author.ts`.
 
 Add the app's folder under `app/components/apps/`, then register its icon, window and content in `app/components/apps/registry.tsx`. Its desktop icon or dock entry comes from `app/features/windows/folders.ts`.
 
-For the iPhone, add a `phone.tsx` to the same folder and register it in `app/components/phone/apps.tsx`. Its icon goes into `app/components/phone/home-screen.tsx`. `app/components/phone/ui/` has the screens, lists and page navigation that the other apps use.
+Build its window from the shared parts, so that it matches the others:
+
+- `WindowLayout` from `app/components/window/window-layout.tsx` takes a `toolbar`, and a `sidebar`, `tabs` or `accent` color if the app has them
+- `WindowSidebar`, `SidebarSection` and `SidebarRow` from `window-sidebar.tsx` make up the sidebar
+- `ToolbarSearch` and `WindowSheet` are the search field and the panel for forms
+- `app/components/ui/` has lists, scroll views, text areas and empty states that work on the desktop and the phone
+
+For the iPhone, add a `phone.tsx` to the same folder and register it in `app/components/phone/apps.tsx`. Its icon goes into `app/components/phone/home-screen.tsx`. `app/components/phone/ui/` has the screens and page navigation that the other apps use.
+
+### Colors and text sizes
+
+`app/globals.css` names them by what they are for, such as `bg-background`, `bg-cell`, `text-secondary`, `text-tint`, `text-title` and `text-caption`. Each has a value for windows and one for the phone, in light and dark. Use these names in an app instead of fixed colors.
 
 ### Wallpapers
 
