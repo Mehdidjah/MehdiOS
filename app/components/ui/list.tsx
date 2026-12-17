@@ -12,17 +12,17 @@ export function List({
   header?: string
 }) {
   return (
-    <section aria-label={header} className="mb-7">
+    <section aria-label={header} className="phone:mb-7 mb-5">
       {header && (
-        <h2 className="px-4 pb-2 text-[17px] leading-[22px] font-semibold text-(--ios-secondary)">
+        <h2 className="phone:px-4 phone:pb-2 text-body text-secondary px-3.5 pb-1.5 font-semibold">
           {header}
         </h2>
       )}
-      <div className="overflow-hidden rounded-[26px] bg-(--ios-cell)">
+      <div className="phone:rounded-[26px] bg-cell overflow-hidden rounded-[14px]">
         {children}
       </div>
       {footer && (
-        <p className="px-4 pt-2 text-[13px] leading-[18px] text-(--ios-secondary)">
+        <p className="phone:px-4 phone:pt-2 text-caption text-secondary px-3.5 pt-1.5 text-pretty">
           {footer}
         </p>
       )}
@@ -58,21 +58,21 @@ export function Row({
   trailing,
 }: RowProps) {
   const isPressable = Boolean(onPress ?? href)
-  const className = `group flex w-full items-center gap-3 pl-4 text-left outline-none transition-[background-color] duration-150 ${
+  const className = `phone:gap-3 phone:pl-4 group flex w-full items-center gap-2.5 pl-3.5 text-left outline-none transition-[background-color] duration-150 ${
     isPressable
-      ? 'active:bg-(--ios-pressed) focus-visible:bg-(--ios-pressed) active:duration-0'
+      ? 'active:bg-pressed focus-visible:bg-pressed active:duration-0'
       : ''
   }`
   const content = (
     <>
-      {leading && <span className="shrink-0">{leading}</span>}
-      <span className="flex min-h-[52px] min-w-0 flex-1 items-center gap-2 border-b border-(--ios-separator) py-2 pr-4 group-last:border-transparent">
+      {leading && <span className="shrink-0 py-2">{leading}</span>}
+      <span className="phone:min-h-[52px] phone:gap-2 phone:pr-4 border-separator flex min-h-10 min-w-0 flex-1 items-center gap-3 border-b py-2 pr-3.5 group-last:border-transparent">
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[17px] ${labelClass}`}>
+          <span className={`text-body block truncate ${labelClass}`}>
             {label}
           </span>
           {detail && (
-            <span className="block truncate text-[15px] leading-5 text-(--ios-secondary)">
+            <span className="text-subhead text-secondary block truncate">
               {detail}
             </span>
           )}
@@ -81,7 +81,7 @@ export function Row({
           (isPressable && (
             <IconChevronRight
               aria-hidden
-              className="size-[18px] shrink-0 text-(--ios-tertiary)"
+              className="phone:size-[18px] text-tertiary size-3.5 shrink-0"
               stroke={2.4}
             />
           ))}
@@ -121,7 +121,7 @@ export function Row({
 /** The value of a setting, at the end of its row. */
 export function RowValue({ children }: { children: ReactNode }) {
   return (
-    <span className="max-w-[60%] truncate text-[17px] text-(--ios-secondary)">
+    <span className="text-body text-secondary max-w-[60%] truncate">
       {children}
     </span>
   )

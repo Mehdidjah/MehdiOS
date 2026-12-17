@@ -1,32 +1,24 @@
 'use client'
 
 import { Glass } from 'glisse'
-import type { ComponentProps, CSSProperties, ReactNode } from 'react'
+import type { ComponentProps } from 'react'
 
-/** Glisse has no text area, so this one borrows the glass of its `Input`. */
-const fieldGlass = {
-  '--lg-glass': 'var(--lg-field-glass)',
-  '--lg-saturate': 'var(--lg-field-saturate)',
-  '--lg-gain': 'var(--lg-field-gain)',
-  '--lg-rim-shine': 'var(--lg-field-shine)',
-  '--lg-rim-lit': 'along',
-} as CSSProperties
-
+/**
+ * Glisse has no text area, so this one borrows the glass of its `Input`. It
+ * grows with the text.
+ */
 export function TextArea({
   className = '',
-  trailing,
   ...props
-}: ComponentProps<'textarea'> & { trailing?: ReactNode }) {
+}: ComponentProps<'textarea'>) {
   return (
     <Glass
-      className={`flex items-center rounded-2xl px-3.5 py-1.5 text-(--lg-foreground) has-focus-visible:outline-2 has-focus-visible:outline-(--lg-ring) ${className}`}
-      style={fieldGlass}
+      className={`lg-input h-auto! max-w-none! rounded-[18px]! py-2! has-focus-visible:outline-2 has-focus-visible:outline-(--lg-ring) ${className}`}
     >
       <textarea
-        className="w-full resize-none bg-transparent text-[13px] leading-[18px] text-inherit outline-none placeholder:text-(--lg-placeholder)"
+        className="text-body field-sizing-content max-h-32 w-full resize-none bg-transparent text-inherit outline-none placeholder:text-(--lg-placeholder)"
         {...props}
       />
-      {trailing}
     </Glass>
   )
 }
