@@ -8,14 +8,6 @@
   --cursor-custom-pointer: url('/assets/cursor/Link.png') 0 0, pointer;
   --cursor-custom-auto: url('/assets/cursor/Normal.png') 0 0, auto;
 
-  --color-primary: #007aff;
-  --color-light-background: #f7f7f7;
-  --color-dark-background: #212121;
-  --color-light-foreground: #e5e5e5;
-  --color-dark-foreground: #282828;
-  --color-dark-text: #e4e4e4;
-  --color-light-text: #191919;
-
   --font-apple:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui,
     'Helvetica Neue', sans-serif;
@@ -79,6 +71,34 @@
 }
 
 /*
+  The colors and text sizes of every app, named by what they are for. A window
+  and a phone give them their own values below.
+*/
+@theme inline {
+  --color-background: var(--background);
+  --color-cell: var(--cell);
+  --color-pressed: var(--pressed);
+  --color-separator: var(--separator);
+  --color-label: var(--label);
+  --color-secondary: var(--secondary);
+  --color-tertiary: var(--tertiary);
+  --color-tint: var(--tint);
+
+  --text-large-title: var(--size-large-title);
+  --text-large-title--line-height: 1.2;
+  --text-title: var(--size-title);
+  --text-title--line-height: 1.25;
+  --text-headline: var(--size-headline);
+  --text-headline--line-height: 1.3;
+  --text-body: var(--size-body);
+  --text-body--line-height: 1.4;
+  --text-subhead: var(--size-subhead);
+  --text-subhead--line-height: 1.4;
+  --text-caption: var(--size-caption);
+  --text-caption--line-height: 1.4;
+}
+
+/*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.
@@ -97,11 +117,139 @@
 }
 
 :root {
+  --size-large-title: 26px;
+  --size-title: 19px;
+  --size-headline: 15px;
+  --size-body: 13px;
+  --size-subhead: 12px;
+  --size-caption: 11px;
+
+  --background: #fff;
+  --cell: #f4f4f6;
+  --pressed: #e4e4e8;
+  --separator: rgb(0 0 0 / 0.1);
+  --label: #1d1d1f;
+  --secondary: #66666b;
+  --tertiary: #a9a9ae;
+  --tint: #0066d6;
+  /* Glisse's own are too faint to read, or for white text to stand out on. */
+  --lg-fill: #0071e3;
+  --lg-muted: var(--secondary);
+  --lg-placeholder: rgb(0 0 0 / 0.62);
+
   /* Ported from MacTahoe-gtk-theme. */
   --top-bar-hover: rgba(255, 255, 255, 0.09);
   --top-bar-active: rgba(255, 255, 255, 0.14);
   --dock-halo: rgba(255, 255, 255, 0.08);
   --dock-halo-strong: rgba(255, 255, 255, 0.14);
+}
+
+.dark {
+  --background: #1e1e20;
+  --cell: #2b2b2e;
+  --pressed: #3c3c40;
+  --separator: rgb(255 255 255 / 0.12);
+  --label: #f5f5f7;
+  --secondary: #adadb4;
+  --tertiary: #6c6c72;
+  --tint: #4da3ff;
+  --lg-muted: var(--secondary);
+  --lg-placeholder: rgb(255 255 255 / 0.66);
+}
+
+/* An app with a color of its own: the fill of its controls, and its text. */
+[data-accent] {
+  --lg-sidebar-icon: var(--tint);
+  --lg-tab-selected: var(--tint);
+}
+
+[data-accent='amber'] {
+  --lg-fill: #b86e00;
+  --tint: #9a5b00;
+}
+
+.dark [data-accent='amber'] {
+  --tint: #ffc21f;
+}
+
+[data-accent='rose'] {
+  --lg-fill: #e11d48;
+  --tint: #d3143f;
+}
+
+.dark [data-accent='rose'] {
+  --tint: #ff7a90;
+}
+
+/*
+  A window. Its toolbar and the buttons in it, its sidebar and its corners
+  share a center line and a curve: 26px outside, and 8px further in 18px.
+*/
+[data-window] {
+  --bar: 52px;
+  --lg-control-size: 36px;
+  --lg-control-pad: 14px;
+  --lg-control-font: 13px;
+  --lg-sidebar-width: 220px;
+  --lg-sidebar-radius: 18px;
+  --lg-sidebar-icon: var(--tint);
+  /* The button that hides the sidebar stops beside the window controls. */
+  --lg-sidebar-trigger-offset: 84px;
+  /* Where the toolbar starts: after the controls, and after that button. */
+  --toolbar-start: 84px;
+}
+
+[data-window] .lg-sidebar-wrapper {
+  --toolbar-start: 136px;
+}
+
+[data-window]
+  .lg-sidebar-wrapper:has(
+    > .lg-sidebar[data-state='expanded']:not([data-mobile])
+  ) {
+  --toolbar-start: 12px;
+}
+
+[data-window] .lg-sidebar-wrapper {
+  height: 100%;
+  min-height: 0;
+}
+
+/* An address field takes the room between the buttons. */
+[data-window] .lg-toolbar-slot:has(> form) {
+  flex: 1;
+}
+
+/* Hidden, only its button is left, which lies over the toolbar. */
+[data-window] .lg-sidebar-wrapper > .lg-sidebar:not([data-mobile]) {
+  z-index: 15;
+}
+
+/* The wallpaper shows through it, so its small text needs more contrast. */
+[data-window] .lg-sidebar {
+  --secondary: #4a4a4f;
+  --lg-muted: var(--secondary);
+}
+
+.dark [data-window] .lg-sidebar {
+  --secondary: #b8b8bf;
+}
+
+[data-window] .lg-sidebar-bar {
+  inset-block: 8px;
+}
+
+[data-window] .lg-sidebar-bar > .lg-sidebar-trigger {
+  top: 8px;
+}
+
+/* In the sidebar, which is glass already, that button is only its icon. */
+[data-window] .lg-sidebar[data-state='expanded'] .lg-sidebar-trigger.lg-button {
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--secondary);
 }
 
 body {
@@ -203,54 +351,48 @@ a {
     linear-gradient(180deg, var(--dock-halo-strong), rgba(255, 255, 255, 0.02));
 }
 
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #212121;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #888;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #555;
+* {
+  scrollbar-color: rgb(128 128 128 / 0.5) transparent;
+  scrollbar-width: thin;
 }
 
 /*
-  The phone. Its colors are those of iOS, with the gray text a little stronger,
-  so it can be read on every background.
+  The phone. Its colors and text sizes are those of iOS, with the gray text a
+  little stronger, so it can be read on every background.
 */
 [data-phone] {
   --ios-top: calc(44px + env(safe-area-inset-top));
   --ios-bottom: calc(26px + env(safe-area-inset-bottom));
-  --ios-bar: 52px;
+  --bar: calc(var(--ios-top) + 52px);
 
   --lg-control-size: 44px;
   --lg-control-font: 17px;
 
-  --ios-background: #f2f2f7;
-  --ios-cell: #fff;
-  --ios-label: #000;
-  --ios-secondary: #66666b;
-  --ios-tertiary: #b0b0b5;
-  --ios-separator: rgb(60 60 67 / 0.18);
-  --ios-pressed: #e0e0e5;
-  --ios-tint: #0066d6;
+  --size-large-title: 34px;
+  --size-title: 22px;
+  --size-headline: 20px;
+  --size-body: 17px;
+  --size-subhead: 15px;
+  --size-caption: 13px;
+
+  --background: #f2f2f7;
+  --cell: #fff;
+  --pressed: #e0e0e5;
+  --separator: rgb(60 60 67 / 0.18);
+  --label: #000;
+  --tertiary: #b0b0b5;
 }
 
 .dark [data-phone],
 [data-phone] .dark {
-  --ios-background: #000;
-  --ios-cell: #1c1c1e;
-  --ios-label: #fff;
-  --ios-secondary: #a0a0a7;
-  --ios-tertiary: #5d5d62;
-  --ios-separator: rgb(120 120 128 / 0.36);
-  --ios-pressed: #343437;
-  --ios-tint: #4da3ff;
+  --background: #000;
+  --cell: #1c1c1e;
+  --pressed: #343437;
+  --separator: rgb(120 120 128 / 0.36);
+  --label: #fff;
+  --secondary: #a6a6ad;
+  --tertiary: #5d5d62;
+  --tint: #4da3ff;
 }
 
 /* The keyboard covers the bottom edge, and the home indicator with it. */

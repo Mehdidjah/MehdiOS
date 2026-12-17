@@ -1,5 +1,6 @@
 'use client'
 
+import { ScrollView } from '@/app/components/ui/scroll-view'
 import { IconChevronLeft } from '@tabler/icons-react'
 import { Button } from 'glisse'
 import { type ReactNode, type Ref, useState } from 'react'
@@ -34,20 +35,17 @@ export function Screen({
   titlePlace?: keyof typeof TITLE_SCROLL
 }) {
   const goBack = useNavBack()
-  const [isScrolled, setIsScrolled] = useState(false)
   const [isTitleInBar, setIsTitleInBar] = useState(titlePlace === 'bar')
 
   return (
-    <div className="absolute inset-0 flex flex-col bg-(--ios-background)">
-      <div className="relative min-h-0 flex-1">
-        <div
-          className="h-full scrollbar-none overflow-y-auto overscroll-contain pt-[calc(var(--ios-top)+var(--ios-bar))]"
-          onScroll={({ currentTarget: { scrollTop } }) => {
-            setIsScrolled(scrollTop > 2)
+    <div className="bg-background absolute inset-0 flex flex-col">
+      <div className="relative flex min-h-0 flex-1">
+        <ScrollView
+          onScroll={(scrollTop) =>
             setIsTitleInBar(
               titlePlace === 'bar' || scrollTop > TITLE_SCROLL[titlePlace]
             )
-          }}
+          }
           ref={scrollRef}
         >
           <div
@@ -57,7 +55,7 @@ export function Screen({
           >
             {titlePlace === 'large' && (
               <h1
-                className={`truncate pb-3 text-[34px] leading-[41px] font-bold tracking-[-0.01em] ${
+                className={`text-large-title truncate pb-3 font-bold tracking-[-0.01em] ${
                   // Without a Back button there is room for it in the bar.
                   goBack ? '' : '-mt-12 pr-28'
                 }`}
@@ -67,16 +65,9 @@ export function Screen({
             )}
             {children}
           </div>
-        </div>
+        </ScrollView>
 
-        {/* Softens what scrolls up behind the status bar and the buttons. */}
-        <div
-          className={`pointer-events-none absolute inset-x-0 top-0 h-[calc(var(--ios-top)+var(--ios-bar)+16px)] bg-linear-to-b from-(--ios-background) from-50% to-transparent mask-linear-[to_bottom,#000_60%,transparent] backdrop-blur-[6px] transition-opacity duration-200 ${
-            isScrolled ? '' : 'opacity-0'
-          }`}
-        />
-
-        <header className="pointer-events-none absolute inset-x-0 top-(--ios-top) grid h-(--ios-bar) grid-cols-[minmax(44px,1fr)_auto_minmax(44px,1fr)] items-center gap-2 pr-[calc(--spacing(4)+env(safe-area-inset-right))] pl-[calc(--spacing(4)+env(safe-area-inset-left))]">
+        <header className="pointer-events-none absolute inset-x-0 top-(--ios-top) grid h-[calc(var(--bar)-var(--ios-top))] grid-cols-[minmax(44px,1fr)_auto_minmax(44px,1fr)] items-center gap-2 pr-[calc(--spacing(4)+env(safe-area-inset-right))] pl-[calc(--spacing(4)+env(safe-area-inset-left))]">
           <div className="pointer-events-auto justify-self-start">
             {goBack && (
               <Button
@@ -88,7 +79,7 @@ export function Screen({
           </div>
           <p
             aria-hidden={titlePlace !== 'bar'}
-            className={`truncate text-[17px] font-semibold transition-opacity duration-150 ${
+            className={`text-body truncate font-semibold transition-opacity duration-150 ${
               isTitleInBar ? '' : 'opacity-0'
             }`}
           >

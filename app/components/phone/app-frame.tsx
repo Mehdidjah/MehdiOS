@@ -39,12 +39,12 @@ export const AppFrame = memo(function AppFrame({
       style={{ zIndex }}
       tabIndex={-1}
     >
-      <div className="absolute inset-0 bg-(--ios-background) text-(--ios-label)">
+      <div className="bg-background text-label absolute inset-0">
         <Activity mode={isVisible ? 'visible' : 'hidden'}>
           <PhoneAppContext value={isForeground ? foreground : background}>
             <AppErrorBoundary
               fallback={
-                <p className="flex h-full items-center justify-center px-8 text-center text-[17px]">
+                <p className="text-body flex h-full items-center justify-center px-8 text-center">
                   This app could not be opened. Reload the page to try again.
                 </p>
               }

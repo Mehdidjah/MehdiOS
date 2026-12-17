@@ -85,7 +85,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
           </p>
         </div>
       </div>
-      <div ref={blankRef} className="bg-dark-background fixed inset-0 z-9998" />
+      <div ref={blankRef} className="fixed inset-0 z-9998 bg-[#212121]" />
     </>
   )
 }
