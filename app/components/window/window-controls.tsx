@@ -1,6 +1,7 @@
 'use client'
 
-import type { MouseEvent, ReactNode } from 'react'
+import type { MouseEvent } from 'react'
+import { TileMenu } from './tile-menu'
 import { useWindow } from './window-context'
 
 const controls = {
@@ -33,6 +34,7 @@ function ControlButton({
   label: string
   onClick?: () => void
 }) {
+  const { isFocused } = useWindow()
   const { buttonClass, iconClass, paths, strokeWidth } = controls[control]
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -44,7 +46,12 @@ function ControlButton({
     <button
       aria-disabled={!onClick || undefined}
       aria-label={label}
-      className={`cursor-custom-pointer! relative flex size-3 shrink-0 items-center justify-center rounded-full shadow-sm transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff] ${buttonClass}`}
+      // Easier to hit than it looks, and gray while another window is in use.
+      className={`cursor-custom-pointer! focus-visible:outline-tint relative flex size-3 shrink-0 items-center justify-center rounded-full inset-ring inset-ring-black/10 transition-[background-color] duration-150 before:absolute before:-inset-x-1 before:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 ${buttonClass} ${
+        isFocused
+          ? ''
+          : 'not-group-hover:bg-[#b4b4b8]! dark:not-group-hover:bg-[#5a5a5f]!'
+      }`}
       onClick={handleClick}
       onDoubleClick={(event) => event.stopPropagation()}
       title={label}
@@ -52,7 +59,7 @@ function ControlButton({
     >
       <svg
         aria-hidden
-        className={`pointer-events-none size-1.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 ${iconClass}`}
+        className={`pointer-events-none size-1.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-has-focus-visible:opacity-100 ${iconClass}`}
         viewBox="0 0 10 10"
       >
         {paths.map((path) => (
@@ -71,7 +78,7 @@ function ControlButton({
 }
 
 /** The red, yellow and green buttons of the surrounding window. */
-export function WindowControls({ zoomMenu }: { zoomMenu?: ReactNode }) {
+export function WindowControls() {
   const { appName, close, isFullscreen, minimize, toggleFullscreen } =
     useWindow()
 
@@ -91,13 +98,13 @@ export function WindowControls({ zoomMenu }: { zoomMenu?: ReactNode }) {
         label={`Minimize ${appName}`}
         onClick={minimize}
       />
-      <div className="group/fullscreen relative flex size-3 shrink-0">
+      <div className="group/zoom relative flex size-3 shrink-0">
         <ControlButton
           control="zoom"
           label={`${isFullscreen ? 'Restore' : 'Maximize'} ${appName}`}
           onClick={toggleFullscreen}
         />
-        {zoomMenu}
+        {toggleFullscreen && <TileMenu />}
       </div>
     </div>
   )

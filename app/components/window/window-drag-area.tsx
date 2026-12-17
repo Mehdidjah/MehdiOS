@@ -3,24 +3,20 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import { useWindow } from './window-context'
 
-/**
- * The bar a window is dragged by. Double-clicking it fills the screen. A window
- * has one drag handle, so turn off `isHandle` on any other bar it shows.
- */
+/** A bar the window is dragged by. Double-clicking it fills the screen. */
 export function WindowDragArea({
   as: Element = 'div',
-  isHandle = true,
   ...props
-}: ComponentPropsWithoutRef<'div'> & {
-  as?: 'div' | 'header'
-  isHandle?: boolean
-}) {
-  const { setDragHandle, toggleFullscreen } = useWindow()
+}: ComponentPropsWithoutRef<'div'> & { as?: 'div' | 'header' }) {
+  const { addDragHandle, toggleFullscreen } = useWindow()
 
   return (
     <Element
-      ref={isHandle ? setDragHandle : undefined}
-      onDoubleClick={toggleFullscreen}
+      onDoubleClick={({ target }) => {
+        const control = (target as HTMLElement).closest('a, button, input')
+        if (!control) toggleFullscreen?.()
+      }}
+      ref={addDragHandle}
       {...props}
     />
   )

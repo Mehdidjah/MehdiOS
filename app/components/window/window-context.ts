@@ -9,11 +9,11 @@ interface WindowContextValue {
   isFullscreen: boolean
   close: () => void
   minimize: () => void
-  /** Missing on windows that cannot fill the screen. */
+  /** Missing on windows of only one size. */
   toggleFullscreen?: () => void
   tile: (area: TileArea) => void
-  /** Ref for the element the window is dragged by. */
-  setDragHandle: (element: HTMLElement | null) => void
+  /** Ref for an element the window can be dragged by. */
+  addDragHandle: (element: HTMLElement | null) => (() => void) | undefined
 }
 
 export const WindowContext = createContext<WindowContextValue | null>(null)

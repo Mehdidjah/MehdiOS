@@ -1,15 +1,37 @@
 import { Draggable, gsap } from '@/app/utils/gsap'
-import { TOP_BAR_HEIGHT, type Viewport, type WindowSpec } from './window-specs'
+import {
+  DOCK_INSET,
+  getWindowBounds,
+  type Size,
+  TOP_BAR_HEIGHT,
+  type WindowSpec,
+} from './window-spec'
 
 export type TileArea = 'left' | 'right' | 'top' | 'bottom'
 export type ResizeEdge = 't' | 'b' | 'l' | 'r' | 'tl' | 'tr' | 'bl' | 'br'
 
 export type WindowMotion = ReturnType<typeof createWindowMotion>
 
-const getViewport = (): Viewport => ({
+const getScreen = (): Size => ({
   width: window.innerWidth,
   height: window.innerHeight,
 })
+
+const getFreeHeight = () => getScreen().height - TOP_BAR_HEIGHT - DOCK_INSET
+
+const opened = {
+  from: { opacity: 0, scale: 0.92, y: 18 },
+  to: { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: 'power3.out' },
+}
+const minimized = {
+  yPercent: 100,
+  scale: 0.3,
+  xPercent: -50,
+  left: '50%',
+  duration: 0.5,
+  ease: 'expo.in',
+}
+const fill = { duration: 0.4, ease: 'power3.inOut' }
 
 /**
  * Moves one window: opening, closing, minimizing, filling the screen, tiling,
@@ -32,15 +54,12 @@ export function createWindowMotion(spec: WindowSpec) {
     gsap.set(frame, { left, top, x: 0, y: 0 })
   }
 
-  const getFreeHeight = (viewport: Viewport) =>
-    viewport.height - TOP_BAR_HEIGHT - (spec.fullscreen?.dockInset ?? 0)
-
   return {
     /** Places the window and plays its opening animation. */
     mount(element: HTMLElement) {
       frame = element
-      gsap.set(element, spec.getBounds(getViewport()))
-      opening = gsap.fromTo(element, { ...spec.open.from }, { ...spec.open.to })
+      gsap.set(element, getWindowBounds(spec, getScreen()))
+      opening = gsap.fromTo(element, { ...opened.from }, { ...opened.to })
 
       return () => {
         drag?.kill()
@@ -53,12 +72,12 @@ export function createWindowMotion(spec: WindowSpec) {
       }
     },
 
-    /** Lets the window be dragged by `handle` until the returned cleanup runs. */
-    attachDragHandle(handle: HTMLElement) {
+    /** Lets the window be dragged by `handles` until the returned cleanup runs. */
+    attachDragHandles(handles: HTMLElement[]) {
       if (!frame) return
 
       const [instance] = Draggable.create(frame, {
-        trigger: handle,
+        trigger: handles,
         zIndexBoost: false,
         dragClickables: false,
         allowEventDefault: true,
@@ -89,7 +108,7 @@ export function createWindowMotion(spec: WindowSpec) {
 
       settlePosition()
       minimizing = gsap.to(frame, {
-        ...spec.minimize,
+        ...minimized,
         onComplete: onMinimized,
         onReverseComplete: () => {
           minimizing = null
@@ -103,7 +122,7 @@ export function createWindowMotion(spec: WindowSpec) {
     },
 
     enterFullscreen() {
-      if (!frame || !spec.fullscreen) return
+      if (!frame || !spec.minSize) return
 
       drag?.disable()
       if (filling) {
@@ -113,9 +132,9 @@ export function createWindowMotion(spec: WindowSpec) {
 
       opening?.progress(1)
       filling = gsap.to(frame, {
-        ...spec.fullscreen.tween,
+        ...fill,
         width: '100vw',
-        height: getFreeHeight(getViewport()),
+        height: getFreeHeight(),
         left: 0,
         top: TOP_BAR_HEIGHT,
         x: 0,
@@ -133,16 +152,16 @@ export function createWindowMotion(spec: WindowSpec) {
 
     /** Snaps the window to a half of the screen. Returns false when it cannot. */
     tile(area: TileArea) {
-      if (!frame || !spec.fullscreen) return false
+      if (!frame || !spec.minSize) return false
 
       const isSide = area === 'left' || area === 'right'
-      const freeHeight = getFreeHeight(getViewport())
+      const freeHeight = getFreeHeight()
 
       opening?.progress(1)
       filling?.kill()
       filling = null
       gsap.to(frame, {
-        ...spec.fullscreen.tween,
+        ...fill,
         width: isSide ? '50vw' : '100vw',
         height: isSide ? freeHeight : freeHeight / 2,
         left: area === 'right' ? '50%' : 0,
