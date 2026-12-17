@@ -62,9 +62,7 @@ export const getTitle = ({ content }: Note) => {
 }
 
 export const getPreview = ({ content }: Note) => {
-  const { body, title } = splitContent(content)
-  const preview = body.trim() || title.trim()
-
+  const preview = splitContent(content).body.trim()
   return preview ? preview.replace(/\s+/g, ' ') : 'No additional text'
 }
 

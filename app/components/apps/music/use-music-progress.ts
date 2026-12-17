@@ -1,8 +1,14 @@
 import { getMusicPlayer } from '@/app/utils/music-player'
 import { useEffect, useState } from 'react'
 
-/** How far the song is, in seconds. Its duration is 0 until that is known. */
-export function useMusicProgress() {
+/** In seconds. The duration is 0 until it is known. */
+export interface MusicProgress {
+  currentTime: number
+  duration: number
+}
+
+/** How far the song is. */
+export function useMusicProgress(): MusicProgress {
   const [progress, setProgress] = useState({ currentTime: 0, duration: 0 })
 
   useEffect(() => {

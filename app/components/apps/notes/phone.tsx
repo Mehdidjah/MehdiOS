@@ -1,7 +1,7 @@
 'use client'
 
-import { EmptyState } from '@/app/components/phone/ui/empty-state'
-import { List, Row, RowValue } from '@/app/components/phone/ui/list'
+import { EmptyState } from '@/app/components/ui/empty-state'
+import { List, Row, RowValue } from '@/app/components/ui/list'
 import { NavStack } from '@/app/components/phone/ui/nav-stack'
 import { Screen } from '@/app/components/phone/ui/screen'
 import { useCopy } from '@/app/hooks/use-copy'
@@ -51,64 +51,66 @@ export function PhoneNotes() {
   }
 
   return (
-    <NavStack
-      onBack={openNote ? closeNote : () => setFolder(null)}
-      pages={[
-        {
-          key: 'folders',
-          content: (
-            <FolderList
-              notes={notes}
-              onCreate={startNote}
-              onSelect={setFolder}
-            />
-          ),
-        },
-        ...(folder
-          ? [
-              {
-                key: 'notes',
-                content: (
-                  <NoteList
-                    folder={folder}
-                    notes={notes}
-                    onCreate={startNote}
-                    onSelect={({ id }) => setOpenId(id)}
-                  />
-                ),
-              },
-            ]
-          : []),
-        ...(openNote
-          ? [
-              {
-                key: `note-${openNote.id}`,
-                content: (
-                  <Screen
-                    actions={
-                      <NoteActions
-                        note={openNote}
-                        onDelete={() => {
-                          deleteNote(openNote.id)
-                          setOpenId(null)
-                        }}
-                      />
-                    }
-                    className="min-h-full bg-(--ios-background)"
-                    title=""
-                  >
-                    <NoteEditor
-                      note={openNote}
-                      onChange={(content) => updateNote(openNote.id, content)}
-                      ref={editorRef}
+    <div className="absolute inset-0" data-accent="amber">
+      <NavStack
+        onBack={openNote ? closeNote : () => setFolder(null)}
+        pages={[
+          {
+            key: 'folders',
+            content: (
+              <FolderList
+                notes={notes}
+                onCreate={startNote}
+                onSelect={setFolder}
+              />
+            ),
+          },
+          ...(folder
+            ? [
+                {
+                  key: 'notes',
+                  content: (
+                    <NoteList
+                      folder={folder}
+                      notes={notes}
+                      onCreate={startNote}
+                      onSelect={({ id }) => setOpenId(id)}
                     />
-                  </Screen>
-                ),
-              },
-            ]
-          : []),
-      ]}
-    />
+                  ),
+                },
+              ]
+            : []),
+          ...(openNote
+            ? [
+                {
+                  key: `note-${openNote.id}`,
+                  content: (
+                    <Screen
+                      actions={
+                        <NoteActions
+                          note={openNote}
+                          onDelete={() => {
+                            deleteNote(openNote.id)
+                            setOpenId(null)
+                          }}
+                        />
+                      }
+                      className="bg-background min-h-full"
+                      title=""
+                    >
+                      <NoteEditor
+                        note={openNote}
+                        onChange={(content) => updateNote(openNote.id, content)}
+                        ref={editorRef}
+                      />
+                    </Screen>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+      />
+    </div>
   )
 }
 
@@ -146,7 +148,7 @@ function FolderList({
               leading={
                 <folder.icon
                   aria-hidden
-                  className="size-6 text-[#c77700] dark:text-[#ffc21f]"
+                  className="text-tint size-6"
                   stroke={1.8}
                 />
               }
@@ -156,7 +158,7 @@ function FolderList({
                   <RowValue>{notes.filter(folder.matches).length}</RowValue>
                   <IconChevronRight
                     aria-hidden
-                    className="size-[18px] text-(--ios-tertiary)"
+                    className="text-tertiary size-[18px]"
                     stroke={2.4}
                   />
                 </>

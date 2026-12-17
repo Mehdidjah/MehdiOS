@@ -1,328 +1,241 @@
 'use client'
 
-import { WindowControls } from '@/app/components/window/window-controls'
-import { WindowDragArea } from '@/app/components/window/window-drag-area'
-import { author } from '@/app/data/author'
+import { EmptyState } from '@/app/components/ui/empty-state'
+import { GlassLayer } from '@/app/components/ui/glass-layer'
+import { List } from '@/app/components/ui/list'
+import { ScrollView } from '@/app/components/ui/scroll-view'
+import { WindowLayout } from '@/app/components/window/window-layout'
+import {
+  SidebarRow,
+  SidebarSection,
+  WindowSidebar,
+} from '@/app/components/window/window-sidebar'
+import { ToolbarSearch } from '@/app/components/window/window-search'
 import { setVolume } from '@/app/features/settings'
 import { useDispatch, useSelector } from '@/app/store'
-import { iconSrc } from '@/app/utils/icons'
 import {
   formatDuration,
-  getMusicPlayer,
   restartTrack,
   togglePlayback,
   track,
 } from '@/app/utils/music-player'
 import {
   IconAlbum,
-  IconClock,
-  IconHome,
+  IconMicrophone2,
   IconMusic,
-  IconPin,
-  IconPlayerPauseFilled,
-  IconPlayerPlayFilled,
   IconPlayerSkipBackFilled,
   IconPlayerSkipForwardFilled,
-  IconPlus,
-  IconRadio,
-  IconSearch,
-  IconSparkles,
-  type IconProps,
-  IconUsers,
-  IconVideo,
   IconVolume,
 } from '@tabler/icons-react'
-import { Button, Glass, SearchField, Slider } from 'glisse'
-import Image from 'next/image'
-import { type ComponentType, type CSSProperties, useRef, useState } from 'react'
+import { Button, Slider, ToolbarTitle } from 'glisse'
+import { useState } from 'react'
+import {
+  Artwork,
+  IconButton,
+  PlayIcon,
+  ProgressSlider,
+  SongRow,
+  useIsPlaying,
+} from './parts'
 import { isTrackFound } from './search'
 import { useMusicProgress } from './use-music-progress'
 
-const navigation = [
-  { icon: IconSearch, label: 'Search' },
-  { icon: IconHome, label: 'Home' },
-  { icon: IconPlus, label: 'New' },
-  { icon: IconRadio, label: 'Radio' },
+const views = [
+  { Content: Songs, icon: IconMusic, label: 'Songs' },
+  { Content: Albums, icon: IconAlbum, label: 'Albums' },
+  { Content: Artists, icon: IconMicrophone2, label: 'Artists' },
 ]
-
-const library = [
-  { icon: IconPin, label: 'Pins' },
-  { icon: IconClock, label: 'Recently Added' },
-  { icon: IconUsers, label: 'Artists' },
-  { icon: IconAlbum, label: 'Albums' },
-  { icon: IconMusic, label: 'Songs' },
-  { icon: IconVideo, label: 'Music Videos' },
-  { icon: IconSparkles, label: 'Made for You' },
-]
-
-const sectionTitleClass =
-  'hidden px-2 text-[10px] font-semibold tracking-[0.08em] text-black/35 uppercase md:block dark:text-white/35'
-
-/** The color of filled sliders and buttons. */
-const roseAccent = { '--lg-fill': 'var(--color-rose-500)' } as CSSProperties
 
 export function Music() {
-  const searchRef = useRef<HTMLInputElement>(null)
+  const [view, setView] = useState(views[0])
   const [query, setQuery] = useState('')
-  const isTrackVisible = isTrackFound(query)
 
   return (
-    <div
-      className="grid h-full min-h-0 grid-cols-[88px_minmax(0,1fr)] overflow-hidden bg-[#fafafa] text-[#292929] md:grid-cols-[224px_minmax(0,1fr)] dark:bg-[#1c1c1e] dark:text-[#f5f5f7]"
-      style={roseAccent}
-    >
-      <aside className="flex min-h-0 flex-col border-r border-black/8 bg-[#f5f5f7]/95 dark:border-white/8 dark:bg-[#252527]">
-        <WindowDragArea className="flex h-[52px] shrink-0 items-center px-1.5 md:px-4">
-          <WindowControls />
-        </WindowDragArea>
-
-        <nav aria-label="Music navigation" className="space-y-4 px-2 py-2">
-          <div className="space-y-0.5">
-            {navigation.map(({ icon, label }) => (
-              <SidebarItem
-                icon={icon}
-                key={label}
-                label={label}
-                onClick={
-                  label === 'Search'
-                    ? () => searchRef.current?.focus()
-                    : undefined
-                }
+    <WindowLayout
+      accent="rose"
+      sidebar={
+        <WindowSidebar label="Music library">
+          <SidebarSection title="Library">
+            {views.map((option) => (
+              <SidebarRow
+                icon={<option.icon aria-hidden stroke={1.8} />}
+                isActive={option === view}
+                key={option.label}
+                label={option.label}
+                onSelect={() => setView(option)}
               />
             ))}
-          </div>
-          <div>
-            <p className={`pb-1 ${sectionTitleClass}`}>Library</p>
-            <div className="space-y-0.5">
-              {library.map(({ icon, label }) => (
-                <SidebarItem
-                  icon={icon}
-                  isActive={label === 'Songs'}
-                  key={label}
-                  label={label}
-                />
-              ))}
-            </div>
-          </div>
-          <p className={sectionTitleClass}>Playlists</p>
-        </nav>
-
-        <button
-          aria-label="Music profile"
-          className="mt-auto flex items-center justify-center gap-2 border-t border-black/7 p-3 text-left md:justify-start dark:border-white/7"
-          type="button"
-        >
-          <Image
-            alt={author.name}
-            className="size-7 rounded-full object-cover"
-            height={28}
-            src={author.photo}
-            width={28}
-          />
-          <span className="hidden min-w-0 text-xs font-medium md:block">
-            {author.name}
-          </span>
-        </button>
-      </aside>
-
-      <section className="relative flex min-w-0 flex-col bg-white dark:bg-[#1c1c1e]">
-        <header className="flex h-[52px] shrink-0 items-center justify-between border-b border-black/7 px-4 md:px-6 dark:border-white/7">
-          <h1 className="text-[13px] font-bold">Songs</h1>
-          <SearchField
-            aria-label="Search songs"
-            className="w-36! sm:w-44!"
-            onValueChange={setQuery}
-            placeholder="Find in Songs"
-            ref={searchRef}
-            size="sm"
-            value={query}
-          />
-        </header>
-
-        <div className="min-h-0 flex-1 scrollbar-none overflow-y-auto px-4 py-5 pb-32 md:px-6 md:py-6">
-          {isTrackVisible ? <TrackGrid /> : <NoMatches query={query} />}
-        </div>
-
-        <Player />
-      </section>
-    </div>
-  )
-}
-
-function SidebarItem({
-  icon: Icon,
-  isActive = false,
-  label,
-  onClick,
-}: {
-  icon: ComponentType<IconProps>
-  isActive?: boolean
-  label: string
-  onClick?: () => void
-}) {
-  return (
-    <button
-      aria-current={isActive ? 'page' : undefined}
-      aria-label={label}
-      className={`flex w-full items-center justify-center gap-2 rounded-lg px-2 py-1.5 text-[13px] font-medium transition md:justify-start md:px-3 ${
-        isActive
-          ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-          : 'text-black/65 hover:bg-black/4 dark:text-white/68 dark:hover:bg-white/5'
-      }`}
-      onClick={onClick}
-      type="button"
+          </SidebarSection>
+        </WindowSidebar>
+      }
+      toolbar={[
+        <ToolbarTitle key="title" title={view.label} />,
+        'spacer',
+        <ToolbarSearch
+          key="search"
+          label={`Search ${view.label.toLowerCase()}`}
+          onChange={setQuery}
+          query={query}
+        />,
+      ]}
     >
-      <Icon className="size-[17px]" stroke={1.8} />
-      <span className="hidden md:block">{label}</span>
-    </button>
+      <ScrollView className="px-6 pb-24">
+        {isTrackFound(query) ? (
+          <view.Content />
+        ) : (
+          <EmptyState
+            icon={<IconMusic />}
+            text="Check the spelling or try a new search."
+            title={`No Results for “${query}”`}
+          />
+        )}
+      </ScrollView>
+      <Player />
+    </WindowLayout>
   )
 }
 
-function TrackGrid() {
-  const isPlaying = useSelector((state) => state.settings.isMusicPlaying)
+function Songs() {
+  const isPlaying = useIsPlaying()
 
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+    <>
+      <div className="flex items-end gap-6 pt-2 pb-7">
+        <Artwork
+          className="w-[clamp(140px,26%,200px)] rounded-[18px] shadow-[0_14px_34px_-10px_rgb(225_29_72/0.5)]"
+          sizes="200px"
+        />
+        <div className="min-w-0 pb-1">
+          <h1 className="text-large-title truncate font-bold">{track.album}</h1>
+          <p className="text-headline text-tint pb-4">{track.artist}</p>
+          <Button
+            icon={<PlayIcon className="size-4" />}
+            onClick={togglePlayback}
+            variant="filled"
+          >
+            {isPlaying ? 'Pause' : 'Play'}
+          </Button>
+        </div>
+      </div>
+      <List>
+        <SongRow />
+      </List>
+    </>
+  )
+}
+
+function Albums() {
+  return (
+    <Cover
+      artworkClass="rounded-[14px]"
+      detail={track.artist}
+      title={track.album}
+    />
+  )
+}
+
+function Artists() {
+  return (
+    <Cover artworkClass="rounded-full" detail="1 song" title={track.artist} />
+  )
+}
+
+/** An album or an artist. Pressing it starts or pauses the song. */
+function Cover({
+  artworkClass,
+  detail,
+  title,
+}: {
+  artworkClass: string
+  detail: string
+  title: string
+}) {
+  const isPlaying = useIsPlaying()
+
+  return (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-5 pt-2">
       <button
-        aria-label={`Play ${track.title} by ${track.artist}`}
-        className="group flex min-w-0 flex-col text-left"
+        aria-label={`${isPlaying ? 'Pause' : 'Play'} ${title}`}
+        className="group focus-visible:outline-tint min-w-0 rounded-[14px] text-left outline-offset-4 focus-visible:outline-2"
         onClick={togglePlayback}
         type="button"
       >
-        <span className="relative mb-2 block aspect-square w-full overflow-hidden rounded-lg border border-black/5 bg-gradient-to-br from-rose-400 to-rose-600 shadow-sm dark:border-white/5 dark:from-rose-500 dark:to-[#4d1425]">
-          <Image
-            alt="Starboy artwork"
-            className="object-contain p-[12%] transition group-hover:brightness-95"
-            fill
-            sizes="160px"
-            src={iconSrc.music}
-          />
-          <span className="absolute inset-0 flex items-center justify-center bg-black/5 opacity-0 transition group-hover:opacity-100">
-            <span className="flex size-10 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-md transition group-hover:scale-105">
-              {isPlaying ? (
-                <IconPlayerPauseFilled className="size-4" />
-              ) : (
-                <IconPlayerPlayFilled className="ml-0.5 size-4" />
-              )}
-            </span>
+        <span className="relative block">
+          <Artwork className={`w-full ${artworkClass}`} sizes="200px" />
+          <span className="absolute right-2.5 bottom-2.5 flex size-9 items-center justify-center rounded-full bg-white text-rose-600 opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <PlayIcon className="size-4" />
           </span>
         </span>
-        <span className="w-full truncate text-[12px] font-semibold text-zinc-900 dark:text-white">
-          {track.title}
-        </span>
-        <span className="mt-0.5 w-full truncate text-[11px] leading-none text-zinc-500 dark:text-zinc-400">
-          {track.artist}
+        <span className="block truncate pt-2 font-semibold">{title}</span>
+        <span className="text-subhead text-secondary block truncate">
+          {detail}
         </span>
       </button>
     </div>
   )
 }
 
-function NoMatches({ query }: { query: string }) {
-  return (
-    <div className="flex h-full min-h-56 flex-col items-center justify-center text-center text-black/45 dark:text-white/45">
-      <IconMusic
-        className="size-10 text-zinc-300 dark:text-zinc-700"
-        stroke={1.4}
-      />
-      <p className="mt-3 text-sm">No songs match “{query}”.</p>
-    </div>
-  )
-}
-
-/** The bar with the progress, playback and volume controls. */
+/** The song that plays, over the content. */
 function Player() {
-  const isPlaying = useSelector((state) => state.settings.isMusicPlaying)
-
-  return (
-    <Glass
-      className="absolute! right-3 bottom-3 left-3 mx-auto flex max-w-[620px] items-center gap-3 rounded-full px-3 py-2 md:right-6 md:bottom-5 md:left-6"
-      variant="regular"
-    >
-      <Image
-        alt="Starboy artwork"
-        className="size-11 shrink-0 rounded-md object-cover"
-        height={44}
-        src={iconSrc.music}
-        width={44}
-      />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-semibold">{track.title}</p>
-        <p className="truncate text-[11px] text-(--lg-muted)">{track.artist}</p>
-        <ProgressSlider />
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {/* Both skip buttons restart the song, since there is only one. */}
-        <Button
-          aria-label="Previous track: restart Starboy"
-          icon={<IconPlayerSkipBackFilled />}
-          onClick={restartTrack}
-          size="md"
-        />
-        <Button
-          aria-label={isPlaying ? 'Pause Starboy' : 'Play Starboy'}
-          icon={
-            isPlaying ? <IconPlayerPauseFilled /> : <IconPlayerPlayFilled />
-          }
-          onClick={togglePlayback}
-          size="lg"
-          variant="filled"
-        />
-        <Button
-          aria-label="Next track: restart Starboy"
-          icon={<IconPlayerSkipForwardFilled />}
-          onClick={restartTrack}
-          size="md"
-        />
-      </div>
-      <VolumeSlider />
-    </Glass>
-  )
-}
-
-function ProgressSlider() {
-  const { currentTime, duration } = useMusicProgress()
-
-  // On a phone the slider needs the room of the times.
-  const timeClass =
-    'hidden w-8 text-[10px] text-(--lg-muted) tabular-nums sm:block'
-
-  return (
-    <div className="flex items-center gap-2">
-      <span className={`text-right ${timeClass}`}>
-        {formatDuration(currentTime)}
-      </span>
-      {/* Taller than its track, to be easy to press. */}
-      <Slider
-        aria-label="Song progress"
-        className="-mt-2 -mb-3"
-        max={duration}
-        onValueChange={(seconds) => {
-          if (duration) getMusicPlayer().currentTime = seconds
-        }}
-        step={0.1}
-        value={Math.min(currentTime, duration)}
-      />
-      <span className={timeClass}>
-        {duration ? formatDuration(duration) : track.duration}
-      </span>
-    </div>
-  )
-}
-
-function VolumeSlider() {
   const dispatch = useDispatch()
+  const isPlaying = useIsPlaying()
   const volume = useSelector((state) => state.settings.volume)
+  const progress = useMusicProgress()
+  const { currentTime, duration } = progress
 
   return (
-    <div className="hidden items-center gap-1.5 pr-2 lg:flex">
-      <IconVolume aria-hidden className="size-4 text-(--lg-muted)" />
-      <Slider
-        aria-label="Music volume"
-        className="w-24!"
-        onValueChange={(value) => dispatch(setVolume(value))}
-        value={volume}
-      />
-    </div>
+    <section
+      aria-label="Player"
+      className="absolute inset-x-4 bottom-4 mx-auto flex h-14 max-w-[640px] items-center gap-3 rounded-full pr-5 pl-2.5"
+    >
+      <GlassLayer variant="regular" />
+      <div className="relative flex items-center">
+        {/* Both skip buttons restart the song, since there is only one. */}
+        <IconButton
+          className="size-8"
+          label="Previous track: restart Starboy"
+          onPress={restartTrack}
+        >
+          <IconPlayerSkipBackFilled aria-hidden className="size-4" />
+        </IconButton>
+        <IconButton
+          className="size-10"
+          label={isPlaying ? 'Pause' : 'Play'}
+          onPress={togglePlayback}
+        >
+          <PlayIcon className="size-6" />
+        </IconButton>
+        <IconButton
+          className="size-8"
+          label="Next track: restart Starboy"
+          onPress={restartTrack}
+        >
+          <IconPlayerSkipForwardFilled aria-hidden className="size-4" />
+        </IconButton>
+      </div>
+      <Artwork className="w-9 rounded-[8px]" sizes="36px" />
+      <div className="relative min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="truncate">
+            <strong className="font-semibold">{track.title}</strong>{' '}
+            <span className="text-secondary">{track.artist}</span>
+          </p>
+          <p className="text-caption text-secondary shrink-0 tabular-nums">
+            {formatDuration(currentTime)} /{' '}
+            {duration ? formatDuration(duration) : track.duration}
+          </p>
+        </div>
+        {/* Taller than its track, to be easy to press. */}
+        <ProgressSlider className="-mt-1 -mb-2" progress={progress} />
+      </div>
+      <div className="relative flex w-28 shrink-0 items-center gap-2">
+        <IconVolume aria-hidden className="text-secondary size-4 shrink-0" />
+        <Slider
+          aria-label="Music volume"
+          onValueChange={(value) => dispatch(setVolume(value))}
+          value={volume}
+        />
+      </div>
+    </section>
   )
 }
